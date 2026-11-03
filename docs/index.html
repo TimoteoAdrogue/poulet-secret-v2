@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#D80123">
+<title>Poulet Secret — The Best fried chicken in Suisse</title>
+<meta name="description" content="Né dans les festivals suisses, Poulet Secret sert le poulet frit des festivals — fait maison, croustillant, sans détour — au centre de Neuchâtel.">
+<meta property="og:type" content="restaurant">
+<meta property="og:title" content="Poulet Secret — The Best fried chicken in Suisse">
+<meta property="og:description" content="Né dans les festivals suisses, Poulet Secret sert le poulet frit des festivals — fait maison, croustillant, sans détour — au centre de Neuchâtel.">
+<meta property="og:image" content="https://timoteoadrogue.github.io/poulet-secret-v2/assets/img/og.jpg">
+<meta property="og:url" content="https://timoteoadrogue.github.io/poulet-secret-v2/">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="assets/vendor/three.module.min.js">
+<link rel="stylesheet" href="assets/styles.css?v=1">
+<script>document.documentElement.classList.add('js'); window.__errs = []; addEventListener('error', e => window.__errs.push(String(e.message)));</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Poulet Secret","servesCuisine":"Fried chicken","priceRange":"CHF","image":"https://timoteoadrogue.github.io/poulet-secret-v2/assets/img/og.jpg",
+"address":{"@type":"PostalAddress","streetAddress":"Grand-Rue 8","postalCode":"2000","addressLocality":"Neuchâtel","addressCountry":"CH"},
+"geo":{"@type":"GeoCoordinates","latitude":46.9921955,"longitude":6.9290293},
+"email":"info@pouletsecret.ch","sameAs":["https://www.instagram.com/pouletsecret.ch/","https://www.tiktok.com/@pouletsecret","https://linktr.ee/poulet.secret"],
+"openingHoursSpecification":[
+{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"11:30","closes":"14:00"},
+{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday"],"opens":"18:00","closes":"21:30"},
+{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"18:00","closes":"22:00"},
+{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"11:30","closes":"22:00"},
+{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"11:30","closes":"21:30"}]}
+</script>
+</head>
+<body>
+
+<!-- the burger: one WebGL scene behind the page, built as you scroll (assets/main.js) -->
+<canvas class="gl" aria-hidden="true"></canvas>
+<!-- the cheddar overflow: pours down over everything, the page underneath is yellow from there on -->
+<svg class="flood" aria-hidden="true"><path class="flood-body"/><path class="flood-shine"/></svg>
+
+<header class="bar" data-ink>
+  <a class="bar-logo" href="#top" aria-label="Poulet Secret, retour en haut"><img src="assets/img/logo-white.png" alt="" width="912" height="1100"></a>
+  <nav class="bar-links" aria-label="Sections">
+    <a href="#menu">Le menu</a>
+    <a href="#histoire">L'histoire</a>
+    <a href="#lieu">Où nous trouver</a>
+  </nav>
+  <div class="bar-right">
+    <p class="status" data-status><span class="dot" aria-hidden="true"></span><span class="status-txt">Heures d'ouverture</span></p>
+    <a class="icon" href="https://www.instagram.com/pouletsecret.ch/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.97.24 2.43.4a4.9 4.9 0 0 1 1.77 1.15 4.9 4.9 0 0 1 1.15 1.77c.16.46.35 1.26.4 2.43.06 1.25.07 1.65.07 4.85s0 3.6-.07 4.85c-.05 1.17-.24 1.97-.4 2.43a4.9 4.9 0 0 1-1.15 1.77 4.9 4.9 0 0 1-1.77 1.15c-.46.16-1.26.35-2.43.4-1.25.06-1.65.07-4.85.07s-3.6 0-4.85-.07c-1.17-.05-1.97-.24-2.43-.4a4.9 4.9 0 0 1-1.77-1.15 4.9 4.9 0 0 1-1.15-1.77c-.16-.46-.35-1.26-.4-2.43C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.85c.05-1.17.24-1.97.4-2.43A4.9 4.9 0 0 1 3.82 3c.46-.16 1.26-.35 2.43-.4C7.5 2.2 7.9 2.2 12 2.2zm0 1.8c-3.14 0-3.5 0-4.74.07-.96.04-1.48.2-1.82.33-.46.18-.78.39-1.13.74-.35.35-.56.67-.74 1.13-.13.34-.29.86-.33 1.82C3.18 8.5 3.18 8.86 3.18 12s0 3.5.06 4.74c.04.96.2 1.48.33 1.82.18.46.39.78.74 1.13.35.35.67.56 1.13.74.34.13.86.29 1.82.33 1.24.06 1.6.06 4.74.06s3.5 0 4.74-.06c.96-.04 1.48-.2 1.82-.33.46-.18.78-.39 1.13-.74.35-.35.56-.67.74-1.13.13-.34.29-.86.33-1.82.06-1.24.06-1.6.06-4.74s0-3.5-.06-4.74c-.04-.96-.2-1.48-.33-1.82a3.1 3.1 0 0 0-.74-1.13 3.1 3.1 0 0 0-1.13-.74c-.34-.13-.86-.29-1.82-.33C15.5 4 15.14 4 12 4zm0 3.65a4.35 4.35 0 1 1 0 8.7 4.35 4.35 0 0 1 0-8.7zm0 1.8a2.55 2.55 0 1 0 0 5.1 2.55 2.55 0 0 0 0-5.1zm5.54-1.98a1.02 1.02 0 1 1-2.04 0 1.02 1.02 0 0 1 2.04 0z"/></svg></a>
+    <a class="icon" href="https://www.tiktok.com/@pouletsecret" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.5 2h-3.1v13.6a2.9 2.9 0 1 1-2.05-2.77V9.6a6 6 0 1 0 5.15 5.94V9.13a7.3 7.3 0 0 0 4.3 1.38V7.4a4.2 4.2 0 0 1-4.3-4.2V2z"/></svg></a>
+  </div>
+</header>
+
+<!-- the recipe line: their own description of the Burger Spicy, each ingredient lights up as it goes on -->
+<nav class="recipe" data-ink aria-label="Le Burger Spicy, étape par étape">
+  <p class="recipe-name">Burger Spicy</p>
+  <p class="recipe-line"><a href="#s01" data-step="1">Pain brioché</a>, <a href="#s06" data-step="6">sauce spicy Poulet Secret</a>, <a href="#s05" data-step="5">piments rouges</a>, <a href="#s03" data-step="3">melty cheddar</a>, <a href="#s02" data-step="2">poulet frit</a>, <a href="#s04" data-step="4">salade iceberg</a>.</p>
+</nav>
+
+<main>
+
+<section class="ch f-red hero" id="top" data-scene aria-labelledby="hero-title">
+  <div class="pin"><div class="card at-left">
+    <p class="eyebrow">Neuchâtel · Centre-ville</p>
+    <h1 id="hero-title" class="hero-title"><span>The Best</span> <span><em>Fried</em> chicken</span> <span>in Suisse</span></h1>
+    <p class="lead">Né dans les festivals suisses, <b>Poulet Secret</b> sert le poulet frit des festivals — fait maison, croustillant, sans détour — au centre de Neuchâtel.</p>
+    <div class="ctas">
+      <a class="btn btn-white" href="#menu">Le menu</a>
+      <a class="btn btn-line" href="https://maps.app.goo.gl/cTDcNf3a1ir9ze2u6" target="_blank" rel="noopener">Itinéraire</a>
+      <a class="btn btn-line" data-order hidden target="_blank" rel="noopener">Commander</a>
+    </div>
+    <p class="tags"><span>100% Fait maison</span><span>Option gluten free</span></p>
+  </div></div>
+  <p class="cue" aria-hidden="true"><span></span></p>
+</section>
+
+<section class="ch f-paper step" id="s01" data-scene aria-labelledby="s01-t">
+  <div class="pin"><div class="card at-right">
+    <p class="badge">★ Spicy</p>
+    <p class="num" aria-hidden="true">01</p>
+    <h2 id="s01-t" class="ing">Pain brioché</h2>
+    <p class="also">L'Original · MCB · BBQ · BCB</p>
+  </div></div>
+</section>
+
+<section class="ch f-black step" id="s02" data-scene aria-labelledby="s02-t">
+  <div class="pin"><div class="card at-left">
+    <p class="num" aria-hidden="true">02</p>
+    <h2 id="s02-t" class="ing">Poulet frit</h2>
+    <p class="line">fait maison, croustillant, sans détour</p>
+    <p class="tags"><span>100% Fait maison</span><span>Option gluten free</span></p>
+  </div></div>
+</section>
+
+<section class="ch f-black step" id="s03" data-scene aria-labelledby="s03-t">
+  <div class="pin"><div class="card at-right">
+    <p class="num" aria-hidden="true">03</p>
+    <h2 id="s03-t" class="ing">Melty cheddar</h2>
+    <p class="also">L'Original · Special</p>
+  </div></div>
+</section>
+
+<section class="ch f-cheddar step" id="s04" data-scene aria-labelledby="s04-t">
+  <div class="pin"><div class="card at-left">
+    <p class="num" aria-hidden="true">04</p>
+    <h2 id="s04-t" class="ing">Salade iceberg</h2>
+    <p class="also">MCB</p>
+  </div></div>
+</section>
+
+<section class="ch f-cheddar step" id="s05" data-scene aria-labelledby="s05-t">
+  <div class="pin"><div class="card at-right">
+    <p class="num" aria-hidden="true">05</p>
+    <h2 id="s05-t" class="ing">Piments rouges</h2>
+    <p class="badge">★ Spicy</p>
+  </div></div>
+</section>
+
+<section class="ch f-cheddar step" id="s06" data-scene aria-labelledby="s06-t">
+  <div class="pin"><div class="card at-left">
+    <p class="num" aria-hidden="true">06</p>
+    <h2 id="s06-t" class="ing">Sauce spicy Poulet Secret</h2>
+    <p class="line">Doux, mais pas trop</p>
+  </div></div>
+</section>
+
+<section class="ch f-cheddar done" id="spicy" data-scene aria-labelledby="spicy-t">
+  <div class="pin"><div class="card at-right">
+    <p class="eyebrow">Nos favoris · Poulet Secret Stars</p>
+    <p class="badge">★ Spicy</p>
+    <h2 id="spicy-t" class="ing">Burger Spicy</h2>
+    <p class="desc">Pain brioché, sauce spicy Poulet Secret, piments rouges, melty cheddar, poulet frit, salade iceberg.</p>
+    <p class="price"><b>15.50</b> CHF <span>ou 21 CHF en menu</span></p>
+    <p class="small">Menu +5.50 CHF : boisson (thé maison), frites, sauce.</p>
+    <div class="ctas"><a class="btn btn-ink" href="#menu">Le menu</a><a class="btn btn-ink" data-order hidden target="_blank" rel="noopener">Commander</a></div>
+  </div></div>
+</section>
+
+<section class="sheet f-cheddar menu" id="menu" data-scene="gap" aria-labelledby="menu-title">
+  <div class="wrap menu-grid">
+    <div class="tv">
+      <div class="board-head">
+        <h2 id="menu-title" class="big">Le menu</h2>
+        <label class="switch"><input type="checkbox" data-menu-toggle><span class="knob" aria-hidden="true"></span><span>Menu</span></label>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Catégories">
+        <button role="tab" id="t-chicken" aria-controls="c-chicken" aria-selected="true">Fried chicken</button>
+        <button role="tab" id="t-burgers" aria-controls="c-burgers" aria-selected="false" tabindex="-1">Burgers</button>
+        <button role="tab" id="t-legends" aria-controls="c-legends" aria-selected="false" tabindex="-1">Legends</button>
+        <button role="tab" id="t-kids" aria-controls="c-kids" aria-selected="false" tabindex="-1">Kids</button>
+        <button role="tab" id="t-sides" aria-controls="c-sides" aria-selected="false" tabindex="-1">Sides</button>
+        <button role="tab" id="t-sauces" aria-controls="c-sauces" aria-selected="false" tabindex="-1">Sauces</button>
+        <button role="tab" id="t-drinks" aria-controls="c-drinks" aria-selected="false" tabindex="-1">Boisson</button>
+        <button role="tab" id="t-desserts" aria-controls="c-desserts" aria-selected="false" tabindex="-1">Desserts</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-chicken" aria-labelledby="t-chicken" data-plus="8.5">
+        <h3 class="sub">Crispy wings</h3>
+        <ul class="items">
+          <li><b>3 pieces</b><i data-p="8.50"></i></li>
+          <li><b>5 pieces</b><i data-p="12.50"></i></li>
+          <li><b>12 pieces</b><i data-p="27.00"></i></li>
+          <li><b>24 pieces</b><i data-p="49.00"></i></li>
+        </ul>
+        <h3 class="sub">Secret tenders</h3>
+        <ul class="items"><li><b>Tenders <small>250gr</small></b><i data-p="14.00"></i></li></ul>
+        <p class="plus"><b>+8.5 CHF Menu</b> Boisson (thé maison), Cole salade, Pain maison, Frites maison, Sauce</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-burgers" aria-labelledby="t-burgers" data-plus="5.5" hidden>
+        <ul class="items">
+          <li><b>L'Original</b><span>Pain brioché, sauce Poulet Secret, melty cheddar, poulet frit, cornichons, coleslaw.</span><i data-p="15.50"></i></li>
+          <li><b>MCB</b><span>Pain brioché, sauce Fresh Mayo, oignons pickles, bacon, poulet frit, salade iceberg.</span><i data-p="15.50"></i></li>
+          <li><b>Spicy</b><span>Pain brioché, sauce spicy Poulet Secret, piments rouges, melty cheddar, poulet frit, salade iceberg.</span><i data-p="15.50"></i></li>
+          <li><b>BBQ</b><span>Pain brioché, sauce Honey BBQ, cornichons, poulet frit, oignons caramélisés, bacon.</span><i data-p="16.50"></i></li>
+          <li><b>BCB</b><span>Pain brioché, sauce Poulet Secret, poulet frit, cornichons.</span><i data-p="13.50"></i></li>
+        </ul>
+        <p class="note">Les burgers ne sont pas accompagnés de frites, de boissons ni de sauce supplémentaire.</p>
+        <p class="plus"><b>+5.5 CHF Menu</b> Boisson (thé maison), Frites maison, Sauce</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-legends" aria-labelledby="t-legends" data-plus="5.5" hidden>
+        <ul class="items">
+          <li><b>Special</b><span>Frites, melty cheddar, coleslaw, Secret Tenders, sauce au choix.</span><i data-p="20.00"></i></li>
+          <li><b>Bites</b><span>250 g de poulet frit maison, coupé en bouchées, sauce au choix.</span><i data-p="16.50"></i></li>
+        </ul>
+        <p class="plus"><b>+5.5 CHF Menu</b> Boisson (thé maison), Frites maison, Sauce</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-kids" aria-labelledby="t-kids" hidden>
+        <ul class="items">
+          <li><b>Burger <small>Frites, boisson, sauce</small></b><span>Pain brioche, bbq sauce, poulet frit</span><i data-p="13.00"></i></li>
+          <li><b>Tenders <small>Frites, boisson, sauce</small></b><span>Poulet frit</span><i data-p="13.00"></i></li>
+        </ul>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-sides" aria-labelledby="t-sides" hidden>
+        <ul class="items">
+          <li><b>Frites <small>(cajun dispo)</small></b><span>Faites maison</span><i data-p="4.50"></i></li>
+          <li><b>Coleslaw</b><span>Faites maison</span><i data-p="4.00"></i></li>
+          <li><b>Sauce</b><span>Poulet Secret, Fresh Mayo, Satay, Poulet Spicy, Bbq, Ketchup</span><i data-p="1.00"></i></li>
+          <li><b>Pain</b><span>Faites maison</span><i data-p="2.00"></i></li>
+        </ul>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-sauces" aria-labelledby="t-sauces" hidden>
+        <ul class="items">
+          <li><b>Poulet Secret</b><span>C'est un secret, demande pas</span><i data-p="1.00"></i></li>
+          <li><b>Fresh Mayo</b><span>C'est pas un secret, c'est juste fresh</span><i data-p="1.00"></i></li>
+          <li><b>BBQ</b><span>Fumé comme une vraie grillade</span><i data-p="1.00"></i></li>
+          <li><b>Satay</b><span>Explosion Exotique — Coco &amp; Cacahuète Inside</span><i data-p="1.00"></i></li>
+          <li><b>Spicy</b><span>Doux, mais pas trop</span><i data-p="1.00"></i></li>
+        </ul>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-drinks" aria-labelledby="t-drinks" hidden>
+        <ul class="items">
+          <li><b>Thé maison</b><span>Hibiscus Special</span><i data-p="3.00"></i></li>
+          <li><b>Coca-Cola</b><i data-p="4.00"></i></li>
+          <li><b>Fanta</b><i data-p="4.00"></i></li>
+          <li><b>Sprite</b><i data-p="4.00"></i></li>
+          <li><b>Moretti <small>50 cl</small></b><i data-p="6.00"></i></li>
+        </ul>
+      </div>
+
+      <div class="panel" role="tabpanel" id="c-desserts" aria-labelledby="t-desserts" hidden>
+        <ul class="items"><li><b>Brookie</b><span>Brownie avec Cookie</span><i data-p="5.00"></i></li></ul>
+      </div>
+    </div>
+
+    <aside class="favs" aria-labelledby="stars-title">
+      <p class="eyebrow">Nos favoris</p>
+      <h2 id="stars-title" class="big">Poulet Secret Stars</h2>
+      <p>Les trois incontournables — servis en menu complet.</p>
+      <ul class="star-list">
+        <li><p class="badge">★ Spicy</p><h3>Burger Spicy</h3><p class="p">15.50 CHF <span>ou 21 CHF en menu</span></p></li>
+        <li><p class="badge">★ Legends</p><h3>Bites <small>(sounds better in English 😏)</small></h3><p class="d">250 g de poulet frit maison, coupé en bouchées, sauce au choix.</p><p class="p">16.50 CHF <span>ou 22 CHF en menu</span></p><p class="small">Menu +5.50 CHF : boisson (thé maison), frites, sauce.</p></li>
+        <li><p class="badge">★ Secret Tenders</p><h3>Tenders</h3><p class="d">250 g de poulet frit maison, sauce au choix.</p><p class="p">14.00 CHF <span>ou 22.50 CHF en menu</span></p><p class="small">Menu +8.50 CHF : boisson (thé maison), cole slaw, pain maison, frites, sauce.</p></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="sheet f-cheddar story" id="histoire" data-scene="gap" aria-labelledby="story-title">
+  <div class="wrap story-grid">
+    <div class="story-text">
+      <p class="eyebrow">L'histoire</p>
+      <h2 id="story-title" class="big">Du stand de festival au centre de Neuchâtel</h2>
+      <p>Poulet Secret a grandi dans les <b>festivals suisses</b>, où il s'est vite imposé comme la référence du fried chicken. <b>Festineuch</b>, l'un des plus grands festivals de Neuchâtel, a été parmi les premiers à nous ouvrir ses portes.</p>
+      <p>L'an dernier, nous avons ouvert notre premier restaurant, au <b>centre de Neuchâtel</b>. Même recette, même croustillant — mais maintenant tous les jours, pas seulement en été.</p>
+      <p>On nous retrouve aussi chaque année sur les plus grands festivals de Suisse : <b>Greenfield</b>, <b>Fantasy Basel</b>, <b>Venoge</b>, <b>Summerside</b>, <b>Frauenfeld</b>, <b>Estivale Open Air</b> et bien d'autres.</p>
+    </div>
+    <div class="shots">
+      <figure><img src="assets/img/p02.webp" alt="File d'attente devant le stand Poulet Secret à Festineuch" width="1000" height="750" loading="lazy"><figcaption>Festineuch 2026 — Neuchâtel</figcaption></figure>
+      <figure><img src="assets/img/p03.webp" alt="Le stand Fried Chicken de Poulet Secret au Greenfield Festival" width="1000" height="750" loading="lazy"><figcaption>Greenfield Festival 2026</figcaption></figure>
+      <figure><img src="assets/img/p05.webp" alt="Le stand Poulet Secret au Summerside Festival" width="1000" height="750" loading="lazy"><figcaption>Summerside Festival 2026</figcaption></figure>
+      <figure><img src="assets/img/p06.webp" alt="Une cliente avec sa commande Poulet Secret à l'Albanifest" width="1000" height="750" loading="lazy"><figcaption>Albanifest 2026</figcaption></figure>
+      <figure><img src="assets/img/p07.webp" alt="L'équipe Poulet Secret dans les lettres Paléo" width="1000" height="750" loading="lazy"><figcaption>Paléo Festival 2023</figcaption></figure>
+      <figure><img src="assets/img/p04.webp" alt="Les écrans du menu au restaurant Poulet Secret à Neuchâtel" width="1000" height="750" loading="lazy"><figcaption>Poulet Secret — Neuchâtel</figcaption></figure>
+    </div>
+    <ul class="facts">
+      <li><b>100%</b> Fait maison</li>
+      <li><b>5 ans</b> Dans les festivals suisses</li>
+      <li><b>N°1</b> Fried chicken des festivals</li>
+      <li><b>GF</b> Option gluten free</li>
+    </ul>
+  </div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-row"><span>Festineuch</span><span class="o">Greenfield</span><span>Fantasy Basel</span><span class="o">Venoge</span><span>Summerside</span><span class="o">Frauenfeld</span><span>Estivale Open Air</span><span class="o">Albanifest</span><span>Paléo</span><span>Festineuch</span><span class="o">Greenfield</span><span>Fantasy Basel</span><span class="o">Venoge</span><span>Summerside</span><span class="o">Frauenfeld</span><span>Estivale Open Air</span><span class="o">Albanifest</span><span>Paléo</span></div></div>
+</section>
+
+<section class="sheet f-cheddar visit" id="lieu" data-scene="gap" aria-labelledby="visit-title">
+  <div class="wrap visit-grid">
+    <figure class="night"><img src="assets/img/p00.webp" alt="La devanture de Poulet Secret à Neuchâtel, de nuit, sous l'enseigne Fried Chicken" width="1600" height="1430" loading="lazy">
+      <p class="neon" data-neon aria-live="polite"><span class="neon-word">Ouvert</span><span class="neon-sub"></span></p>
+    </figure>
+    <div class="visit-text">
+      <p class="eyebrow">Où nous trouver</p>
+      <h2 id="visit-title" class="big">Au centre de Neuchâtel</h2>
+      <h3 class="sub">Heures d'ouverture</h3>
+      <dl class="hours">
+        <div data-days="1 2 3 4"><dt>Du lundi au jeudi</dt><dd>11:30 - 14:00 / 18:00 - 21:30</dd></div>
+        <div data-days="5"><dt>Vendredi</dt><dd>11:30 - 14:00 / 18:00 - 22:00</dd></div>
+        <div data-days="6"><dt>Samedi</dt><dd>11:30 - 22:00</dd></div>
+        <div data-days="0"><dt>Dimanche</dt><dd>11:30 - 21:30</dd></div>
+      </dl>
+      <dl class="place">
+        <div><dt>Adresse</dt><dd>Grand-Rue 8, 2000 Neuchâtel</dd></div>
+        <div><dt>Accès</dt><dd>En plein centre-ville, à deux pas de la place Pury</dd></div>
+        <div><dt>En ligne</dt><dd><a href="https://linktr.ee/poulet.secret" target="_blank" rel="noopener">linktr.ee/poulet.secret</a></dd></div>
+      </dl>
+      <div class="ctas"><a class="btn btn-ink" href="https://maps.app.goo.gl/cTDcNf3a1ir9ze2u6" target="_blank" rel="noopener">Itinéraire</a><a class="btn btn-ink" data-order hidden target="_blank" rel="noopener">Commander</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="ch f-cheddar contact" id="contact" data-scene aria-labelledby="contact-title">
+  <div class="pin"><div class="card at-left">
+    <p class="eyebrow">Nous contacter</p>
+    <h2 id="contact-title" class="big">Une question, un événement ?</h2>
+    <p>Écrivez-nous et on vous répond rapidement.</p>
+    <p class="mail"><a href="mailto:info@pouletsecret.ch">info@pouletsecret.ch</a></p>
+    <form class="form" action="mailto:info@pouletsecret.ch" method="post" enctype="text/plain">
+      <label>Nom<input name="name" type="text" placeholder="Votre nom" autocomplete="name" required></label>
+      <label>E-mail<input name="email" type="email" placeholder="vous@exemple.ch" autocomplete="email" required></label>
+      <label class="wide">Message<textarea name="message" rows="3" placeholder="Votre message"></textarea></label>
+      <button class="btn btn-ink" type="submit">Envoyer</button>
+      <p class="small wide">En cliquant sur "Envoyer", votre messagerie s'ouvre avec le message prérempli.</p>
+    </form>
+  </div></div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot-word" aria-hidden="true">Poulet <span>Secret</span></p>
+  <div class="wrap foot-row">
+    <a class="foot-logo" href="#top"><img src="assets/img/logo-red.png" alt="" width="912" height="1100">Poulet Secret</a>
+    <nav class="foot-links" aria-label="Pied de page">
+      <a href="#histoire">L'histoire</a>
+      <a href="#menu">Le menu</a>
+      <a href="#lieu">Grand-Rue 8, Neuchâtel</a>
+      <a href="https://linktr.ee/poulet.secret" target="_blank" rel="noopener">linktr.ee/poulet.secret</a>
+      <a href="https://www.instagram.com/pouletsecret.ch/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@pouletsecret" target="_blank" rel="noopener">TikTok</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/site.js?v=1" defer></script>
+<script type="module" src="assets/main.js?v=1"></script>
+</body>
+</html>

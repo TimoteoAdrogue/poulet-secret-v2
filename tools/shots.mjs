@@ -1,0 +1,28 @@
+// Screenshots of the scene at chosen chapter positions t (headless Chrome, real WebGL).
+// node tools/shots.mjs <url> <outdir> <width>x<height> t1 t2 ...
+import { chromium } from '/Users/adroguetimoteo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs';
+const [url, out, size, ...ts] = process.argv.slice(2);
+const [w, h] = size.split('x').map(Number);
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-mock-keychain', '--password-store=basic', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+const logs = [];
+p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text()); });
+p.on('pageerror', e => logs.push('PAGEERROR ' + e.message));
+await p.goto(url, { waitUntil: 'load' });
+await p.waitForFunction(() => window.__ps, null, { timeout: 30000 });
+await p.waitForTimeout(800);
+for (const t of ts.map(Number)) {
+  await p.evaluate(t => {
+    const ch = [...document.querySelectorAll('[data-scene]')], i = Math.min(Math.floor(t), ch.length - 1), u = t - i;
+    const top = ch[i].getBoundingClientRect().top + scrollY;
+    document.documentElement.style.scrollBehavior = 'auto';
+    scrollTo(0, top + u * ch[i].offsetHeight - innerHeight / 2);
+    window.__ps.set(t); window.__ps.frame();
+    dispatchEvent(new Event('scroll'));
+  }, t);
+  await p.waitForTimeout(350);
+  await p.screenshot({ path: `${out}/t${t.toFixed(2)}-${w}.png` });
+}
+console.log(logs.slice(0, 12).join('\n') || 'no console errors');
+console.log(await p.evaluate(() => JSON.stringify(window.__errs)));
+await b.close();
