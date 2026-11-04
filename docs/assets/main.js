@@ -296,7 +296,7 @@ const moundY = (x, z) => LET_BASE + .13 * (1 - Math.min(1, (x * x + z * z) / .9)
 const TOP_Y = LET_BASE + .16;
 
 /* ------------------------------------------------------------------ melty cheddar: a poured puddle on a polar grid, draped over the fillet */
-const CHE = { NR: 44, NS: 144 };
+const CHE = { NR: 48, NS: 288 };
 const cheeseGeo = new THREE.BufferGeometry();
 {
   const { NR, NS } = CHE, idx = [];
@@ -306,38 +306,71 @@ const cheeseGeo = new THREE.BufferGeometry();
     idx.push(a, c, b, b, c, d);
   }
   cheeseGeo.setIndex(idx);
-  CHE.drip = Float32Array.from({ length: NS }, (_, s) => { const th = s / NS * Math.PI * 2; return .4 * Math.pow(Math.max(0, N3(Math.cos(th) * 1.7 + 5, Math.sin(th) * 1.7, .5) * 1.8), 1.6); });
+  // the drips: ten tongues around the fillet, straight sides and a round tip, each starting to run at its own moment
+  CHE.lobes = Array.from({ length: 9 }, (_, i) => ({ a: (i + .2 + rnd() * .6) / 9 * Math.PI * 2, w: .07 + rnd() * .065, L: .28 + rnd() * .3, d: rnd() * .4 }));
+  CHE.dripL = new Float32Array(NS); CHE.dripD = new Float32Array(NS); CHE.prof = new Float32Array(NS);
+  for (let s = 0; s < NS; s++) {
+    const th = s / NS * Math.PI * 2;
+    for (const l of CHE.lobes) {
+      let da = Math.abs(th - l.a); da = Math.min(da, Math.PI * 2 - da);
+      if (da >= l.w) continue;
+      const tip = Math.min(l.L * .6, l.w * 1.25), len = l.L - tip * (1 - Math.sqrt(1 - (da / l.w) ** 2));
+      if (len > CHE.dripL[s]) { CHE.dripL[s] = len; CHE.dripD[s] = l.d; CHE.prof[s] = Math.sqrt(1 - (da / l.w) ** 2); }
+    }
+  }
   CHE.edgeN = Float32Array.from({ length: NS }, (_, s) => { const th = s / NS * Math.PI * 2; return N3(Math.cos(th) * 1.6, Math.sin(th) * 1.6, 2.2); });
 }
 // untonemapped: the ad's cheddar is a saturated orange-yellow that the tone curve would wash towards beige
 const cheddarMat = new THREE.MeshPhysicalMaterial({ color: '#EE9C00', roughness: .25, clearcoat: .6, clearcoatRoughness: .06, envMapIntensity: .5, side: THREE.DoubleSide, toneMapped: false });
 const cheese = shadowy(new THREE.Mesh(cheeseGeo, cheddarMat)); B.add(cheese);
+const dropGeo = new THREE.SphereGeometry(1, 20, 14);
+const drops = CHE.lobes.map(l => { const m = shadowy(new THREE.Mesh(dropGeo, cheddarMat)); m.userData.col = Math.round(l.a / (Math.PI * 2) * CHE.NS) % CHE.NS; m.userData.l = l; B.add(m); return m; });
 let cheeseKey = '';
 function drapeCheese(grow, melt, pile) {
   const k = `${grow.toFixed(4)}|${melt.toFixed(4)}|${pile.toFixed(4)}`;
   if (k === cheeseKey) return; cheeseKey = k;
-  const { NR, NS, drip, edgeN } = CHE, p = cheeseGeo.attributes.position.array, Rg = .06 + 1.34 * grow, rho = .08;
+  const { NR, NS, dripL, dripD, prof, edgeN } = CHE, p = cheeseGeo.attributes.position.array, Rg = .06 + 1.42 * grow, rho = .08, arc = rho * Math.PI / 2;
+  const tip = CHE.tip || (CHE.tip = new Float32Array(NS * 3));
+  const runs = Float32Array.from({ length: NS }, (_, s) => dripL[s] * eio(seg(melt, dripD[s], 1)));
+  // every column gets the same spare length, so a drip and its neighbours share ring heights: the neighbours tuck
+  // theirs inward behind the fillet at the same height, which gives each drip straight, solid sides
+  const spare = Math.max(...runs) * 1.05;
   for (let s = 0; s < NS; s++) {
     const th = s / NS * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th), edge = edgeAt(th) * .97;
     const eY = (topAt(cs * edge * .97, sn * edge * .97) ?? TOP0 - .1) + .028;
+    // a drip runs down past the fillet but stops short of the paper
+    const cap = eY - rho - (BB_TOP - .16), run = cap * Math.tanh(runs[s] / cap), L = .05 + run, fat = .06 * prof[s] * seg(run, 0, .12);
     for (let r = 0; r <= NR; r++) {
-      const f = r / NR, R = f * Rg * (1 + .17 * edgeN[s] * f);
+      const f = r / NR, R = f * Rg * (1 + .15 * edgeN[s] * f) + Math.pow(f, 4) * spare;
       let x, y, z;
       if (R <= edge) { x = cs * R; z = sn * R; y = (topAt(x, z) ?? eY) + .028; }
       else {
-        const o = R - edge, arc = rho * Math.PI / 2, L = .05 + drip[s] * melt;
+        const o = R - edge;
         let hr, yy;
         if (o < arc) { const a = o / rho; hr = edge + rho * Math.sin(a); yy = eY - rho * (1 - Math.cos(a)); }
-        else { const v = o - arc; hr = edge + rho - Math.max(0, v - L) * .8; yy = eY - rho - Math.min(v, L); }
+        else {
+          const v = o - arc; // fat: a round strand, not a ribbon
+          if (v <= L) { hr = edge + rho + fat * seg(v, 0, .07); yy = eY - rho - v; }
+          else { hr = Math.max(edge - .1 - (v - L) * .5, edge + rho + fat - (v - L) * 3); yy = eY - rho - v; }
+        }
         x = cs * hr; z = sn * hr; y = yy;
       }
       y += .07 * pile * Math.pow(1 - f, 2);
       p.set([x, y, z], (r * NS + s) * 3);
     }
+    const hr = edge + rho + fat; tip.set([cs * hr, eY - rho - L, sn * hr], s * 3);
   }
   cheeseGeo.attributes.position.needsUpdate = true;
   cheeseGeo.computeVertexNormals();
   cheeseGeo.computeBoundingSphere();
+  // a round drop hangs at the end of every tongue that has run
+  for (const m of drops) {
+    const { col, l } = m.userData, i = col * 3, edge = edgeAt(l.a) * .97;
+    const g = seg(runs[col], .06, .22), r = Math.min(.11, Math.max(.055, l.w * edge * .85));
+    m.visible = g > 0 && Rg * 1.1 + spare > edge + arc;
+    m.position.set(tip[i] - Math.cos(l.a) * r * .3, tip[i + 1] - r * .35 * g, tip[i + 2] - Math.sin(l.a) * r * .3);
+    m.scale.set(r * g, r * 1.3 * g, r * g);
+  }
 }
 const stream = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 18, 1, true).translate(0, .5, 0), cheddarMat);
 B.add(stream);
@@ -485,7 +518,7 @@ const K = [
   u => ({ az: 32, el: 16, d: 6.2, ty: .5, side: .26, lift: 0 }),
   u => ({ az: -22, el: 24, d: 6.0, ty: .45, side: -.22, lift: 0 }),
   u => ({ az: 24, el: 20, d: 6.6, ty: lerp(1.75, .72, eio(seg(u, .78, .96))), side: .22, lift: 0 }),
-  u => ({ az: -16, el: lerp(10, 26, eio(seg(u, .08, .55))), d: lerp(7.3, 6.7, eio(seg(u, .1, .6))), ty: .62, side: -.26, lift: 0 }),
+  u => ({ az: -16, el: lerp(lerp(10, 24, eio(seg(u, .08, .36))), 12, eio(seg(u, .38, .64))), d: lerp(7.3, 6.7, eio(seg(u, .1, .6))), ty: lerp(.62, .5, eio(seg(u, .38, .64))), side: -.26, lift: 0 }),
   u => ({ az: 20, el: 30, d: 7.6, ty: lerp(1.6, .82, eio(seg(u, .55, .92))), side: .22, lift: 0 }),
   u => ({ az: -28, el: 34, d: 7.4, ty: lerp(1.6, .9, eio(seg(u, .35, .82))), side: -.22, lift: 0 }),
   u => ({ az: 12, el: 56, d: 6.3, ty: .92, side: .22, lift: 0 }),
@@ -600,15 +633,15 @@ function pose(t, time, dt) {
   }
 
   // 03 · melty cheddar: a thin stream from above, a coil, a puddle that flows over the edge and drips
-  const fall = eio(seg(u3, .05, .16)), grow = eio(seg(u3, .14, .6)), melt = seg(u3, .3, .72), pile = seg(u3, .12, .22) * (1 - seg(u3, .45, .75) * .7);
+  const fall = eio(seg(u3, .05, .16)), grow = eio(seg(u3, .14, .5)), melt = seg(u3, .22, .64), pile = seg(u3, .12, .22) * (1 - seg(u3, .45, .75) * .7);
   cheese.visible = u3 > .14;
-  if (cheese.visible) drapeCheese(grow, melt, pile);
+  if (cheese.visible) drapeCheese(grow, melt, pile); else drops.forEach(m => m.visible = false);
   const land = TOP0 + .03 + .07 * pile, stop = seg(u3, .78, .9);
   stream.visible = u3 > .05 && stop < 1;
   const sBot = lerp(14, land, fall), sTop = lerp(14, land, eio(stop));
   stream.position.set(0, sBot, 0);
   stream.scale.set(.028 + .02 * seg(u3, .55, .78), Math.max(.001, sTop - sBot), .028 + .02 * seg(u3, .55, .78));
-  paintFlood(seg(u3, .58, .84), seg(u4, .3, .5));
+  paintFlood(seg(u3, .64, .88), seg(u4, .3, .5));
 
   // 04 · salade iceberg: the leaf comes in, the knife cuts it into strips, the strips fall onto the cheddar
   const leafIn = eout(seg(u4, .04, .26)), chop = seg(u4, .3, .58);
@@ -694,7 +727,7 @@ function pose(t, time, dt) {
   }
 
   // the recipe line and the flood need nothing else; tell the page what is on screen (tests read this)
-  return cam.lift < 9 && !(seg(u3, .58, .84) >= 1 && seg(u4, .3, .5) <= 0);
+  return cam.lift < 9 && !(seg(u3, .64, .88) >= 1 && seg(u4, .3, .5) <= 0);
 }
 
 /* ------------------------------------------------------------------ loop */
