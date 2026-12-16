@@ -1,21 +1,24 @@
-# Poulet Secret — V2 (the burger build)
+# Poulet Secret — V2 (the making of the Cheesy Bacon, on real footage)
 
 Staging: https://timoteoadrogue.github.io/poulet-secret-v2/ (noindex). V1: https://timoteoadrogue.github.io/poulet-secret/
 
-The whole page is one scroll from the bare bun to the finished **Burger Spicy**, built live in WebGL:
-bun sliced → fillet floured and fried → cheddar poured from above (after their Cheesy Bacon reel) until it
-overflows and floods the screen, and the site turns into a cheddar-yellow template → lettuce cut and dropped →
-chilli sliced → sauce zigzag → top bun and flag → the burger flies off for the menu, story and address, and lands
-back for the contact.
+The page is one scroll through the making of their Cheesy Bacon, on real filmed footage only: a crispy-chicken
+hero, then the buns onto the griddle, the frying, the sauce, the bacon, the burger set on their paper, the cheddar
+poured over it and the bacon bits (their own reel), ending on their real burger with its price. Then the cheddar
+floods the screen and the rest of the site (menu, story, address, contact) is a cheddar-yellow template.
 
 - `docs/` is the published site. No build step.
-- `docs/assets/main.js`: the scene. `pose(t)` is a pure function of the scroll position `t` (one unit per
-  `[data-scene]` section), so jumps, reversals and deep links land on exact states. Everything is modelled in code
-  (lathe buns, a morphing fried fillet, a draped cheddar puddle, instanced lettuce, a chef's knife); no AI imagery.
+- `docs/assets/film.js`: draws the shot frames on a canvas from the native scroll position (no wheel smoothing),
+  one unit of t per `[data-film]` section; frame blending, dissolves between shots, the hold on the last frame and the
+  SVG cheddar flood. `window.__film.set(t)` puts it at any t for checks.
+- `docs/assets/film/<shot>/{d,m}/`: WebP frames, desktop and phone crops, made by `python3 tools/film.py <clips folder>`
+  (one warm grade for every clip). The bun and bacon frames were lifted afterwards with Pillow (gamma, colour).
 - `docs/assets/site.js`: opening hours, menu tabs and "Menu" prices, the ink of the bar and recipe line.
   `ORDER_URL` re-enables every "Commander" button once the client gives a working ordering link.
-- Copy is verbatim from their site, TV menu and hours (`source/SOURCE.md`). The "+ L'Original · MCB…" lines
-  under each ingredient are cross-references read off their own menu.
-- Check: `node tools/shots.mjs <url> <outdir> 1440x900 0.5 2.5 3.6 7.55` (headless Chrome screenshots at any t).
+- Copy is verbatim from their site, TV menu and hours (`source/SOURCE.md`).
+- Check: `node tools/shots.mjs <url> <outdir> 1440x900 0.4 2.5 6.5 8.4` (headless Chrome screenshots at any t).
 
-Font: Mona Sans (SIL OFL). 3D: three.js r169 (MIT, `docs/assets/vendor/three-LICENSE.txt`). Photos: the client's own.
+Footage: the client's own Instagram reel (Cheesy Bacon, with @urstory.ch) for the burger, the pour and the bacon bits;
+Pexels (free licence, no attribution required): 9829921 (crunch), 12282853 (buns and bacon on the griddle),
+3192360 (frying), 7008581 (sauce bottle). Font: Mona Sans (SIL OFL). Photos: the client's own.
+Note: their reel's caption says the Cheesy Bacon was available until 31 October 2026.

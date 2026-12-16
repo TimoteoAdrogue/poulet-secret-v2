@@ -1,4 +1,4 @@
-// Screenshots of the scene at chosen chapter positions t (headless Chrome, real WebGL).
+// Screenshots of the film at chosen chapter positions t (headless Chrome).
 // node tools/shots.mjs <url> <outdir> <width>x<height> t1 t2 ...
 import { chromium } from '/Users/adroguetimoteo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs';
 const [url, out, size, ...ts] = process.argv.slice(2);
@@ -9,15 +9,16 @@ const logs = [];
 p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text()); });
 p.on('pageerror', e => logs.push('PAGEERROR ' + e.message));
 await p.goto(url, { waitUntil: 'load' });
-await p.waitForFunction(() => window.__ps, null, { timeout: 30000 });
+await p.waitForFunction(() => window.__film, null, { timeout: 30000 });
+await p.waitForFunction(() => window.__film.ready(), null, { timeout: 120000 });
 await p.waitForTimeout(800);
 for (const t of ts.map(Number)) {
   await p.evaluate(t => {
-    const ch = [...document.querySelectorAll('[data-scene]')], i = Math.min(Math.floor(t), ch.length - 1), u = t - i;
+    const ch = [...document.querySelectorAll('[data-film]')], i = Math.min(Math.floor(t), ch.length - 1), u = t - i;
     const top = ch[i].getBoundingClientRect().top + scrollY;
     document.documentElement.style.scrollBehavior = 'auto';
     scrollTo(0, top + u * ch[i].offsetHeight - innerHeight / 2);
-    window.__ps.set(t); window.__ps.frame();
+    window.__film.set(t); window.__film.frame();
     dispatchEvent(new Event('scroll'));
   }, t);
   await p.waitForTimeout(350);

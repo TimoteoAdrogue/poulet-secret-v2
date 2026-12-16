@@ -1,0 +1,42 @@
+{
+ "crunch": {
+  "n": 46,
+  "fps": 8,
+  "kind": "port"
+ },
+ "bun": {
+  "n": 64,
+  "fps": 8,
+  "kind": "land"
+ },
+ "fry": {
+  "n": 60,
+  "fps": 8,
+  "kind": "land"
+ },
+ "sauce": {
+  "n": 72,
+  "fps": 8,
+  "kind": "land"
+ },
+ "bacon": {
+  "n": 64,
+  "fps": 8,
+  "kind": "land"
+ },
+ "land": {
+  "n": 30,
+  "fps": 10,
+  "kind": "port"
+ },
+ "pour": {
+  "n": 115,
+  "fps": 10,
+  "kind": "port"
+ },
+ "bits": {
+  "n": 70,
+  "fps": 10,
+  "kind": "port"
+ }
+}

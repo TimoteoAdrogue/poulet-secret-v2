@@ -35,15 +35,19 @@ b { font-weight: 700; }
 
 /* ------------------------------------------------------------- the layers: field colours < burger < copy < cheddar < bar */
 /* Sections stay unpositioned so their backgrounds paint under the fixed canvas; only their copy sits above it. */
-.gl { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s; }
-.gl.is-on { opacity: 1; }
+.film { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; background: var(--black); transition: opacity .5s; }
+/* film grain over the footage only, so stock clips and their reel read as one shoot */
+.grain { position: fixed; inset: -60px; z-index: 1; pointer-events: none; background: url(img/grain.png); opacity: .5; mix-blend-mode: overlay; animation: grain .6s steps(5) infinite; transition: opacity .5s; }
+@keyframes grain { 0% { translate: 0 0; } 20% { translate: -23px 14px; } 40% { translate: 17px -31px; } 60% { translate: -9px 27px; } 80% { translate: 29px 6px; } }
+.film-off .film, .film-off .grain { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
 .flood { position: fixed; left: 0; top: 0; width: 100vw; z-index: 30; pointer-events: none; visibility: hidden; overflow: visible; }
 .flood-body { fill: var(--cheddar); }
 .flood-shine { fill: none; stroke: #FFE7A0; stroke-width: 5; stroke-linecap: round; opacity: .7; }
 
 .f-red { background: var(--red); color: var(--cream); }
 .f-paper { background: var(--paper); color: var(--black); }
-.f-black { background: var(--black); color: var(--cream); }
+.f-black, .f-film { background: var(--black); color: var(--cream); }
 .f-cheddar { background: var(--cheddar); color: var(--black); }
 
 /* ------------------------------------------------------------- bar + recipe line (their ink follows the field under them) */
@@ -64,7 +68,7 @@ b { font-weight: 700; }
 [data-flood] .bar { color: var(--black); }
 
 .recipe { position: fixed; left: var(--gut); bottom: 22px; z-index: 40; max-width: 380px; font-size: 14px; line-height: 1.45; color: var(--cream); transition: color .3s, opacity .4s, translate .4s; }
-.recipe.is-off { opacity: 0; translate: 0 12px; pointer-events: none; }
+.recipe.is-off, [data-flood] .recipe, .film-off .recipe { opacity: 0; translate: 0 12px; pointer-events: none; }
 .recipe-name { font: var(--display); font-stretch: 75%; text-transform: uppercase; font-size: 22px; margin-bottom: 4px; }
 .recipe-line { opacity: .75; }
 .recipe a { text-decoration: none; transition: opacity .3s; }
@@ -76,7 +80,6 @@ b { font-weight: 700; }
 .ch { height: 170vh; }
 .ch.hero { height: 150vh; }
 .ch.done { height: 230vh; }
-.ch.contact { height: auto; min-height: 150vh; }
 .pin { position: sticky; top: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; align-items: center; padding: 90px var(--gut) 110px; pointer-events: none; }
 .card { pointer-events: auto; width: min(560px, 46vw); }
 .card.at-right { margin-left: auto; }
@@ -91,7 +94,7 @@ b { font-weight: 700; }
 .cue span { position: absolute; inset: 0; background: #fff; animation: cue 1.8s infinite cubic-bezier(.6,0,.4,1); }
 @keyframes cue { 0% { translate: 0 -100%; } 100% { translate: 0 100%; } }
 
-.num { font: var(--display); font-stretch: 75%; font-size: clamp(110px, 15vw, 250px); color: transparent; -webkit-text-stroke: 2px currentColor; opacity: .9; margin: 14px 0 -.06em; }
+.num { font: var(--display); font-stretch: 75%; font-size: clamp(110px, 15vw, 250px); color: transparent; -webkit-text-stroke: 2px var(--cream); opacity: .9; margin: 14px 0 -.06em; } /* the stroke needs its own colour: currentColor is the transparent fill */
 .f-paper .num { -webkit-text-stroke-color: var(--red); }
 .ing { font: var(--display); font-stretch: 75%; text-transform: uppercase; font-size: clamp(56px, 7.4vw, 128px); overflow-wrap: anywhere; }
 .f-paper .ing { color: var(--red); }
@@ -181,7 +184,7 @@ b { font-weight: 700; }
 .hours [data-today] { font-weight: 800; }
 .hours [data-today] dt::after { content: " ●"; color: var(--red); }
 
-.contact .card { width: min(620px, 52vw); }
+.contact .card { width: min(720px, 100%); }
 .contact .big { margin: 12px 0 18px; font-size: clamp(44px, 5.4vw, 92px); }
 .mail { margin: 14px 0 26px; font-weight: 800; font-size: 20px; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -202,8 +205,13 @@ b { font-weight: 700; }
 .foot-links a:hover { opacity: 1; text-decoration: underline; }
 
 /* without WebGL the copy simply reads top to bottom */
-.no-gl .ch { height: auto; }
-.no-gl .pin { position: static; height: auto; min-height: 70vh; }
+/* over the footage the copy sits on a soft shade that fades out, never a box */
+.f-film .pin::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10,8,7,.82), rgba(10,8,7,.45) 38%, rgba(10,8,7,0) 62%); }
+.f-film .pin:has(.at-right)::before { background: linear-gradient(270deg, rgba(10,8,7,.82), rgba(10,8,7,.45) 38%, rgba(10,8,7,0) 62%); }
+.kicker { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { box-shadow: 0 0 0 6px rgba(216,1,35,.25); }
+.pin { will-change: opacity, transform; }
 
 /* ------------------------------------------------------------- phones: the burger takes the top of the screen, the copy the bottom */
 @media (max-width: 899px) {
@@ -216,6 +224,7 @@ b { font-weight: 700; }
   .ch.done { height: 200vh; }
   .pin { align-items: flex-end; padding: 80px 18px 28px; }
   .card, .card.at-right, .contact .card { width: 100%; margin: 0; }
+  .f-film .pin::before, .f-film .pin:has(.at-right)::before { background: linear-gradient(0deg, rgba(10,8,7,.9), rgba(10,8,7,.55) 34%, rgba(10,8,7,0) 58%); }
   .num { font-size: 84px; margin-top: 6px; }
   .ing { font-size: clamp(46px, 13vw, 72px); }
   .hero-title { font-size: clamp(54px, 15vw, 90px); margin: 12px 0 16px; }
@@ -226,6 +235,4 @@ b { font-weight: 700; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hours div, .place div { grid-template-columns: 1fr; gap: 2px; }
   .form { grid-template-columns: 1fr; }
-  .ch.contact .pin { position: static; height: auto; padding-top: 46vh; }
-  .ch.contact { min-height: 0; }
 }

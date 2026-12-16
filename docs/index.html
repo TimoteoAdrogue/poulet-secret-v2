@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#D80123">
+<meta name="theme-color" content="#0E0C0B">
 <title>Poulet Secret — The Best fried chicken in Suisse</title>
 <meta name="description" content="Né dans les festivals suisses, Poulet Secret sert le poulet frit des festivals — fait maison, croustillant, sans détour — au centre de Neuchâtel.">
 <meta property="og:type" content="restaurant">
@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/vendor/three.module.min.js">
-<link rel="stylesheet" href="assets/styles.css?v=2">
+<link rel="preload" href="assets/film/crunch/bg.webp" as="image">
+<link rel="stylesheet" href="assets/styles.css?v=3">
 <script>document.documentElement.classList.add('js'); window.__errs = []; addEventListener('error', e => window.__errs.push(String(e.message)));</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Poulet Secret","servesCuisine":"Fried chicken","priceRange":"CHF","image":"https://timoteoadrogue.github.io/poulet-secret-v2/assets/img/og.jpg",
@@ -33,9 +33,10 @@
 </head>
 <body>
 
-<!-- the burger: one WebGL scene behind the page, built as you scroll (assets/main.js) -->
-<canvas class="gl" aria-hidden="true"></canvas>
-<!-- the cheddar overflow: pours down over everything, the page underneath is yellow from there on -->
+<!-- the film: real footage, one frame per scroll position (assets/film.js); grain on top so the shots read as one shoot -->
+<canvas class="film" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<!-- the cheddar overflow: pours down over the last shot, the page underneath is yellow from there on -->
 <svg class="flood" aria-hidden="true"><path class="flood-body"/><path class="flood-shine"/></svg>
 
 <header class="bar" data-ink>
@@ -52,21 +53,21 @@
   </div>
 </header>
 
-<!-- the recipe line: their own description of the Burger Spicy, each ingredient lights up as it goes on -->
-<nav class="recipe" data-ink aria-label="Le Burger Spicy, étape par étape">
-  <p class="recipe-name">Burger Spicy</p>
-  <p class="recipe-line"><a href="#s01" data-step="1">Pain brioché</a>, <a href="#s06" data-step="6">sauce spicy Poulet Secret</a>, <a href="#s05" data-step="5">piments rouges</a>, <a href="#s03" data-step="3">melty cheddar</a>, <a href="#s02" data-step="2">poulet frit</a>, <a href="#s04" data-step="4">salade iceberg</a>.</p>
+<!-- the recipe line: their own description of the Cheesy Bacon, each ingredient lights up as it goes on -->
+<nav class="recipe" data-ink aria-label="Le Cheesy Bacon, étape par étape">
+  <p class="recipe-name">Cheesy Bacon</p>
+  <p class="recipe-line"><a href="#s01" data-step="1">Pain brioché</a>, <a href="#s02" data-step="2">poulet frit</a>, <a href="#s03" data-step="3">sauce Poulet Secret</a>, <a href="#s04" data-step="4">bacon croustillant</a>, <a href="#s05" data-step="5">cornichons</a>, <a href="#s06" data-step="6">Melty Cheddar nappé sur le dessus</a> et <a href="#s07" data-step="7">éclats de bacon</a>.</p>
 </nav>
 
 <main>
 
-<section class="ch f-red hero" id="top" data-scene aria-labelledby="hero-title">
+<section class="ch f-film hero" id="top" data-film="crunch" aria-labelledby="hero-title">
   <div class="pin"><div class="card at-left">
     <p class="eyebrow">Neuchâtel · Centre-ville</p>
     <h1 id="hero-title" class="hero-title"><span>The Best</span> <span><em>Fried</em> chicken</span> <span>in Suisse</span></h1>
     <p class="lead">Né dans les festivals suisses, <b>Poulet Secret</b> sert le poulet frit des festivals — fait maison, croustillant, sans détour — au centre de Neuchâtel.</p>
     <div class="ctas">
-      <a class="btn btn-white" href="#menu">Le menu</a>
+      <a class="btn btn-red" href="#menu">Le menu</a>
       <a class="btn btn-line" href="https://maps.app.goo.gl/cTDcNf3a1ir9ze2u6" target="_blank" rel="noopener">Itinéraire</a>
       <a class="btn btn-line" data-order hidden target="_blank" rel="noopener">Commander</a>
     </div>
@@ -75,16 +76,15 @@
   <p class="cue" aria-hidden="true"><span></span></p>
 </section>
 
-<section class="ch f-paper step" id="s01" data-scene aria-labelledby="s01-t">
+<section class="ch f-film step" id="s01" data-film="bun" aria-labelledby="s01-t">
   <div class="pin"><div class="card at-right">
-    <p class="badge">★ Spicy</p>
+    <p class="kicker"><span class="badge">Édition limitée</span> Le Secret du mois</p>
     <p class="num" aria-hidden="true">01</p>
     <h2 id="s01-t" class="ing">Pain brioché</h2>
-    <p class="also">L'Original · MCB · BBQ · BCB</p>
   </div></div>
 </section>
 
-<section class="ch f-black step" id="s02" data-scene aria-labelledby="s02-t">
+<section class="ch f-film step" id="s02" data-film="fry" aria-labelledby="s02-t">
   <div class="pin"><div class="card at-left">
     <p class="num" aria-hidden="true">02</p>
     <h2 id="s02-t" class="ing">Poulet frit</h2>
@@ -93,51 +93,54 @@
   </div></div>
 </section>
 
-<section class="ch f-black step" id="s03" data-scene aria-labelledby="s03-t">
+<section class="ch f-film step" id="s03" data-film="sauce" aria-labelledby="s03-t">
   <div class="pin"><div class="card at-right">
     <p class="num" aria-hidden="true">03</p>
-    <h2 id="s03-t" class="ing">Melty cheddar</h2>
-    <p class="also">L'Original · Special</p>
+    <h2 id="s03-t" class="ing">Sauce Poulet Secret</h2>
+    <p class="line">C'est un secret, demande pas</p>
   </div></div>
 </section>
 
-<section class="ch f-cheddar step" id="s04" data-scene aria-labelledby="s04-t">
+<section class="ch f-film step" id="s04" data-film="bacon" aria-labelledby="s04-t">
   <div class="pin"><div class="card at-left">
     <p class="num" aria-hidden="true">04</p>
-    <h2 id="s04-t" class="ing">Salade iceberg</h2>
-    <p class="also">MCB</p>
+    <h2 id="s04-t" class="ing">Bacon croustillant</h2>
   </div></div>
 </section>
 
-<section class="ch f-cheddar step" id="s05" data-scene aria-labelledby="s05-t">
-  <div class="pin"><div class="card at-right">
+<section class="ch f-film step" id="s05" data-film="land" aria-labelledby="s05-t">
+  <div class="pin"><div class="card at-left">
     <p class="num" aria-hidden="true">05</p>
-    <h2 id="s05-t" class="ing">Piments rouges</h2>
-    <p class="badge">★ Spicy</p>
+    <h2 id="s05-t" class="ing">Cornichons</h2>
   </div></div>
 </section>
 
-<section class="ch f-cheddar step" id="s06" data-scene aria-labelledby="s06-t">
+<section class="ch f-film step" id="s06" data-film="pour" aria-labelledby="s06-t">
   <div class="pin"><div class="card at-left">
     <p class="num" aria-hidden="true">06</p>
-    <h2 id="s06-t" class="ing">Sauce spicy Poulet Secret</h2>
-    <p class="line">Doux, mais pas trop</p>
+    <h2 id="s06-t" class="ing">Melty Cheddar nappé sur le dessus</h2>
   </div></div>
 </section>
 
-<section class="ch f-cheddar done" id="spicy" data-scene aria-labelledby="spicy-t">
-  <div class="pin"><div class="card at-right">
-    <p class="eyebrow">Nos favoris · Poulet Secret Stars</p>
-    <p class="badge">★ Spicy</p>
-    <h2 id="spicy-t" class="ing">Burger Spicy</h2>
-    <p class="desc">Pain brioché, sauce spicy Poulet Secret, piments rouges, melty cheddar, poulet frit, salade iceberg.</p>
-    <p class="price"><b>15.50</b> CHF <span>ou 21 CHF en menu</span></p>
-    <p class="small">Menu +5.50 CHF : boisson (thé maison), frites, sauce.</p>
-    <div class="ctas"><a class="btn btn-ink" href="#menu">Le menu</a><a class="btn btn-ink" data-order hidden target="_blank" rel="noopener">Commander</a></div>
+<section class="ch f-film step" id="s07" data-film="bits" aria-labelledby="s07-t">
+  <div class="pin"><div class="card at-left">
+    <p class="num" aria-hidden="true">07</p>
+    <h2 id="s07-t" class="ing">Éclats de bacon</h2>
   </div></div>
 </section>
 
-<section class="sheet f-cheddar menu" id="menu" data-scene="gap" aria-labelledby="menu-title">
+<section class="ch f-film done" id="secret" data-film="bits" data-hold aria-labelledby="secret-t">
+  <div class="pin"><div class="card at-left">
+    <p class="kicker"><span class="badge">Édition limitée</span> Le Secret du mois</p>
+    <h2 id="secret-t" class="ing">Cheesy Bacon</h2>
+    <p class="desc">Pain brioché, poulet frit, sauce Poulet Secret, bacon croustillant, cornichons, Melty Cheddar nappé sur le dessus et éclats de bacon.</p>
+    <p class="price"><b>21.00</b> CHF le burger <span>ou 26.50 CHF en menu</span></p>
+    <p class="small">Menu +5.50 CHF : thé maison, frites, sauce.</p>
+    <div class="ctas"><a class="btn btn-red" href="#menu">Le menu</a><a class="btn btn-line" data-order hidden target="_blank" rel="noopener">Commander</a></div>
+  </div></div>
+</section>
+
+<section class="sheet f-cheddar menu" id="menu" data-film="gap" aria-labelledby="menu-title">
   <div class="wrap menu-grid">
     <div class="tv">
       <div class="board-head">
@@ -242,7 +245,7 @@
   </div>
 </section>
 
-<section class="sheet f-cheddar story" id="histoire" data-scene="gap" aria-labelledby="story-title">
+<section class="sheet f-cheddar story" id="histoire" aria-labelledby="story-title">
   <div class="wrap story-grid">
     <div class="story-text">
       <p class="eyebrow">L'histoire</p>
@@ -269,7 +272,7 @@
   <div class="marquee" aria-hidden="true"><div class="marquee-row"><span>Festineuch</span><span class="o">Greenfield</span><span>Fantasy Basel</span><span class="o">Venoge</span><span>Summerside</span><span class="o">Frauenfeld</span><span>Estivale Open Air</span><span class="o">Albanifest</span><span>Paléo</span><span>Festineuch</span><span class="o">Greenfield</span><span>Fantasy Basel</span><span class="o">Venoge</span><span>Summerside</span><span class="o">Frauenfeld</span><span>Estivale Open Air</span><span class="o">Albanifest</span><span>Paléo</span></div></div>
 </section>
 
-<section class="sheet f-cheddar visit" id="lieu" data-scene="gap" aria-labelledby="visit-title">
+<section class="sheet f-cheddar visit" id="lieu" aria-labelledby="visit-title">
   <div class="wrap visit-grid">
     <figure class="night"><img src="assets/img/p00.webp" alt="La devanture de Poulet Secret à Neuchâtel, de nuit, sous l'enseigne Fried Chicken" width="1600" height="1430" loading="lazy">
       <p class="neon" data-neon aria-live="polite"><span class="neon-word">Ouvert</span><span class="neon-sub"></span></p>
@@ -294,8 +297,8 @@
   </div>
 </section>
 
-<section class="ch f-cheddar contact" id="contact" data-scene aria-labelledby="contact-title">
-  <div class="pin"><div class="card at-left">
+<section class="sheet f-cheddar contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap"><div class="card">
     <p class="eyebrow">Nous contacter</p>
     <h2 id="contact-title" class="big">Une question, un événement ?</h2>
     <p>Écrivez-nous et on vous répond rapidement.</p>
@@ -327,7 +330,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=1" defer></script>
-<script type="module" src="assets/main.js?v=2"></script>
+<script src="assets/site.js?v=3" defer></script>
+<script src="assets/film.js?v=3" defer></script>
 </body>
 </html>

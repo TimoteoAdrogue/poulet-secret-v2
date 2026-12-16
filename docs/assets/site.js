@@ -80,7 +80,7 @@
     links.forEach(l => {
       const n = +l.dataset.step, now = cur + 1;
       l.classList.toggle('is-now', n === now);
-      l.classList.toggle('is-done', n < now || now === 7 || (cur < 0 && first <= mid));
+      l.classList.toggle('is-done', n < now || (cur < 0 && first <= mid));
     });
   }
   addEventListener('scroll', ink, { passive: true });
