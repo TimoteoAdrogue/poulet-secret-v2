@@ -130,24 +130,27 @@
   let seed = 11;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const DR = Array.from({ length: 22 }, (_, i) => ({ x: (i + .2 + rnd() * .6) / 22, w: .02 + rnd() * .035, L: .08 + rnd() * .3 }));
-  function paintFlood(cover, reveal) {
-    const on = cover > 0 && reveal < 1;
+  // top: the menu's top edge on screen. The cheddar never comes below it: once poured it rests on the menu's edge and
+  // goes up with the page (same yellow as the sheet, so the page has turned: no shine), the drips drawing back so they never touch the board.
+  function paintFlood(cover, top) {
+    const on = cover > 0 && top > 0;
     flood.style.visibility = on ? 'visible' : 'hidden';
-    document.documentElement.toggleAttribute('data-flood', cover > .5 && reveal < .6);
+    document.documentElement.toggleAttribute('data-flood', on && cover > .5);
     if (!on) return;
     const w = innerWidth, h = innerHeight, dmax = .42 * h, total = h + dmax;
     flood.setAttribute('viewBox', `0 0 ${w} ${total}`);
     flood.style.height = total + 'px';
-    const grow = .45 + .55 * eio(cover);
+    const grow = (.45 + .55 * eio(cover)) * clamp(top / h);
     let d = `M0 0H${w}V${h}`, shine = '';
     for (let i = DR.length - 1; i >= 0; i--) { // right to left along the bottom edge, a rounded tongue for each drip
       const { x, w: dw, L } = DR[i], cx = x * w, hw = Math.max(14, dw * w) / 2, len = L * dmax * grow, nx = i ? DR[i - 1].x * w + Math.max(14, DR[i - 1].w * w) / 2 : 0;
-      d += `L${cx + hw} ${h}C${cx + hw * .7} ${h + len * .4} ${cx + hw} ${h + len - hw} ${cx} ${h + len}C${cx - hw} ${h + len - hw} ${cx - hw * .7} ${h + len * .4} ${cx - hw} ${h}`;
+      const tip = h + Math.max(0, len - hw); // a drip shorter than it is wide stays a bump below the edge, never a notch above it
+      d += `L${cx + hw} ${h}C${cx + hw * .7} ${h + len * .4} ${cx + hw} ${tip} ${cx} ${h + len}C${cx - hw} ${tip} ${cx - hw * .7} ${h + len * .4} ${cx - hw} ${h}`;
       if (nx > 0) d += `Q${(cx - hw + nx) / 2} ${h + 14 * grow} ${nx} ${h}`;
-      shine += `M${cx + hw * .35} ${h + len * .25}L${cx + hw * .3} ${h + len - hw * 1.1}`;
+      if (len > hw * 1.5 && top >= h) shine += `M${cx + hw * .35} ${h + len * .25}L${cx + hw * .3} ${h + len - hw * 1.1}`;
     }
     fBody.setAttribute('d', d + `L0 ${h}Z`); fShine.setAttribute('d', shine);
-    flood.style.transform = `translate3d(0,${cover < 1 ? lerp(-total, 0, eio(cover)) : lerp(0, total, eio(reveal))}px,0)`;
+    flood.style.transform = `translate3d(0,${Math.min(lerp(-total, 0, eio(cover)), top - h)}px,0)`;
   }
 
   /* ---------------------------------------------------------------- one frame */
@@ -160,9 +163,9 @@
       c.pin.style.opacity = c.i === 0 ? 1 - seg(v, .72, .97) : a;
       c.pin.style.transform = reduce ? '' : `translate3d(0,${(1 - eout(seg(v, .02, .3))) * 48 - seg(v, .72, .97) * 48}px,0)`;
     }
-    const cover = DONE >= 0 ? seg(t - DONE, .66, .9) : 0;
-    const gapTop = GAP >= 0 ? chapters[GAP].el.getBoundingClientRect().top : 1;
-    paintFlood(cover, clamp(-gapTop / (innerHeight * .5)));
+    const cover = DONE >= 0 ? seg(t - DONE, .52, .76) : 0; // poured over the price card before the menu's top comes up the screen
+    const gapTop = GAP >= 0 ? chapters[GAP].el.getBoundingClientRect().top : Infinity;
+    paintFlood(cover, gapTop);
     const off = cover >= 1 || (GAP >= 0 && i >= GAP);
     document.documentElement.classList.toggle('film-off', off);
     if (off) return;

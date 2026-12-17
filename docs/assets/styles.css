@@ -4,6 +4,7 @@
 :root {
   --red: #D80123; --paper: #F6F0E6; --black: #0E0C0B; --cheddar: #FFB400; --cheddar-2: #FFC93A; --cream: #FFF6EA;
   --gut: clamp(18px, 5vw, 80px);
+  --sheet-top: clamp(110px, 14vh, 160px);
   --display: 900 1em/.84 "Mona Sans", "Arial Narrow", sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -52,6 +53,9 @@ b { font-weight: 700; }
 
 /* ------------------------------------------------------------- bar + recipe line (their ink follows the field under them) */
 .bar { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 24px; padding: 14px var(--gut); color: var(--cream); transition: color .3s; }
+/* over the yellow the bar sits on the field colour itself, fading out below it: what scrolls under it melts away, no panel */
+.bar::before { content: ""; position: absolute; inset: 0 0 -26px; z-index: -1; pointer-events: none; background: linear-gradient(var(--cheddar) 62%, rgb(255 180 0 / 0)); opacity: 0; transition: opacity .3s; }
+.bar[data-ink="dark"]::before, [data-flood] .bar::before { opacity: 1; }
 .bar-logo img { height: 42px; width: auto; transition: filter .3s; }
 .bar-links { display: flex; gap: 28px; margin-inline: auto; font-weight: 700; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; }
 .bar-links a { text-decoration: none; }
@@ -113,11 +117,12 @@ b { font-weight: 700; }
 .done .ctas { margin-top: 24px; }
 
 /* ------------------------------------------------------------- sheets: ordinary content on the cheddar template */
-.sheet { padding: clamp(110px, 14vh, 160px) 0 clamp(80px, 12vh, 140px); }
+.sheet { padding: var(--sheet-top) 0 clamp(80px, 12vh, 140px); scroll-margin-top: calc(100px - var(--sheet-top)); } /* an anchor jump lands the copy just under the bar and its fade */
+.menu { position: relative; z-index: 2; } /* the menu sheet paints over the film: the cheddar only has to hide what is above it */
 .sheet .wrap { position: relative; z-index: 2; }
 
 .menu-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
-.tv { background: var(--black); color: var(--cream); border-radius: 28px; padding: clamp(22px, 3vw, 40px); }
+.tv { background: var(--black); color: var(--cream); border-radius: 28px; padding: clamp(22px, 3vw, 40px); overflow: clip; } /* clip: site.js eases its height */
 .board-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .tv .big { color: var(--cheddar); }
 .switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; cursor: pointer; }
