@@ -88,7 +88,10 @@
     const mid = innerHeight / 2;
     const cur = steps.findIndex(s => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
     const first = steps[0].getBoundingClientRect().top;
-    recipe.classList.toggle('is-off', cur < 0 && first > mid || cur < 0 && first <= mid && steps.at(-1).getBoundingClientRect().bottom < mid);
+    // on short screens a tall card reaches down to the line: it steps aside rather than print over the card
+    const card = cur >= 0 && $('.card', steps[cur]), c = card && card.getBoundingClientRect(), q = recipe.getBoundingClientRect();
+    const hit = c && c.bottom > q.top - 16 && c.left < q.right && c.right > q.left;
+    recipe.classList.toggle('is-off', hit || cur < 0 && first > mid || cur < 0 && first <= mid && steps.at(-1).getBoundingClientRect().bottom < mid);
     links.forEach(l => {
       const n = +l.dataset.step, now = cur + 1;
       l.classList.toggle('is-now', n === now);

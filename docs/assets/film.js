@@ -185,7 +185,9 @@
     for (const c of chapters) {
       if (!c.pin) continue;
       const v = t - c.i, din = eout(seg(v, .02, D)), dout = seg(v, 1 - D, .98); // in and out with the dissolves, rising through the cut
-      c.pin.style.opacity = c.i === 0 ? 1 - dout : reduce ? 1 : din * (1 - dout);
+      const op = c.i === 0 ? 1 - dout : din * (1 - dout); // the pins are fixed (.pins-fixed): only this moves a card, never the scroll
+      c.pin.style.opacity = op;
+      c.pin.style.visibility = op > .002 ? '' : 'hidden';
       c.pin.style.transform = reduce ? '' : `translate3d(0,${(1 - din) * 48 - dout * dout * dout * 48}px,0)`;
     }
     const cover = DONE >= 0 ? seg(t - DONE, .52, .76) : 0; // poured over the price card before the menu's top comes up the screen
@@ -217,6 +219,8 @@
   new ResizeObserver(measure).observe(document.body);
   resize();
   tS = scrollT();
+  document.documentElement.classList.add('pins-fixed'); // the cards hold still through every cut instead of riding the scroll out
+  paint(tS, 0);
   fetch(ROOT + 'manifest.json').then(r => r.json()).then(m => { M = m; load(); });
   requestAnimationFrame(t => { last = t; frame(t); });
 

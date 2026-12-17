@@ -218,6 +218,7 @@ b { font-weight: 700; }
 .btn-red { background: var(--red); color: #fff; }
 .btn-red:hover { box-shadow: 0 0 0 6px rgba(216,1,35,.25); }
 .pin { will-change: opacity, transform; }
+.pins-fixed .f-film .pin { position: fixed; inset: 0 0 auto; } /* film.js fades each card in place; the sections only give the scroll its length */
 
 /* ------------------------------------------------------------- phones: the burger takes the top of the screen, the copy the bottom */
 @media (max-width: 899px) {
