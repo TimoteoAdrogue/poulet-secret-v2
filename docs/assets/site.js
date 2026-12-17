@@ -37,10 +37,22 @@
   setInterval(paintStatus, 60000);
 
   /* ---------------------------------------------------------------- menu board: tabs + "en menu" prices */
+  // every change on the board glides: the board eases to its new height (the page below follows, never jumps), the new rows fade up
+  const tv = $('.tv'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  function morph(change, fresh) {
+    const h0 = tv.offsetHeight;
+    change();
+    if (still.matches) return;
+    const h1 = tv.offsetHeight;
+    if (h0 !== h1) tv.animate({ height: [h0 + 'px', h1 + 'px'] }, { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    fresh().forEach(el => el.animate({ opacity: [0, 1], translate: ['0 8px', '0 0'] }, { duration: 320, easing: 'ease-out' }));
+  }
   const tabs = $$('.tabs [role=tab]');
   function selectTab(t, focus) {
-    tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; });
     if (focus) t.focus();
+    if (t.getAttribute('aria-selected') === 'true') return;
+    const panel = $('#' + t.getAttribute('aria-controls'));
+    morph(() => tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; }), () => [panel]);
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => selectTab(t));
@@ -59,7 +71,7 @@
       });
     });
   }
-  toggle.addEventListener('change', paintPrices);
+  toggle.addEventListener('change', () => morph(paintPrices, () => $$('.panel:not([hidden]) i[data-p]')));
   paintPrices();
 
   /* ---------------------------------------------------------------- the bar and the recipe line take the ink of the field under them */
