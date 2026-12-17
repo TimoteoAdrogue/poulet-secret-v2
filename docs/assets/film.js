@@ -155,17 +155,24 @@
   let seed = 11;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const DR = Array.from({ length: 22 }, (_, i) => ({ x: (i + .2 + rnd() * .6) / 22, w: .02 + rnd() * .035, L: .08 + rnd() * .3 }));
-  // top: the menu's top edge on screen. The cheddar never comes below it: once poured it rests on the menu's edge and
-  // goes up with the page (same yellow as the sheet, so the page has turned: no shine), the drips drawing back so they never touch the board.
-  function paintFlood(cover, top) {
-    const on = cover > 0 && top > 0;
+  // Two beats, so the dark film hands over to the yellow pages instead of being wiped: melt, the cheddar creeps in over
+  // the top of the frame and its drips lengthen down the burger; flow, the sheet comes down the screen. top: the menu's
+  // top edge on screen. The cheddar never comes below it: once poured it rests on the menu's edge and goes up with the
+  // page (same yellow as the sheet, so the page has turned: no shine, no shading), the drips drawing back so they never touch the board.
+  const sio = t => (1 - Math.cos(Math.PI * t)) / 2;
+  const fStop = $('.flood stop:last-child'), fGrad = $('#flood-g');
+  function paintFlood(melt, flow, top) {
+    const on = melt > 0 && top > 0;
     flood.style.visibility = on ? 'visible' : 'hidden';
-    document.documentElement.toggleAttribute('data-flood', on && cover > .5);
+    const w = innerWidth, h = innerHeight, dmax = .42 * h, total = h + dmax, k = clamp(top / h);
+    const edge = Math.min(.12 * h * eout(melt) + .88 * h * sio(flow), top); // where the sheet's lower edge sits on screen
+    document.documentElement.toggleAttribute('data-flood', on && edge > 70); // the bar goes to ink once the cheddar is behind it
     if (!on) return;
-    const w = innerWidth, h = innerHeight, dmax = .42 * h, total = h + dmax;
     flood.setAttribute('viewBox', `0 0 ${w} ${total}`);
     flood.style.height = total + 'px';
-    const grow = (.45 + .55 * eio(cover)) * clamp(top / h);
+    fGrad.setAttribute('y1', h - .1 * h); fGrad.setAttribute('y2', total); // thicker, deeper cheddar towards the drips' tips
+    fStop.setAttribute('stop-color', `rgb(${Math.round(lerp(255, 238, k))},${Math.round(lerp(180, 146, k))},0)`); // flat as the sheet once it rests on the menu
+    const grow = (.2 + .8 * eio(melt)) * k;
     let d = `M0 0H${w}V${h}`, shine = '';
     for (let i = DR.length - 1; i >= 0; i--) { // right to left along the bottom edge, a rounded tongue for each drip
       const { x, w: dw, L } = DR[i], cx = x * w, hw = Math.max(14, dw * w) / 2, len = L * dmax * grow, nx = i ? DR[i - 1].x * w + Math.max(14, DR[i - 1].w * w) / 2 : 0;
@@ -175,7 +182,7 @@
       if (len > hw * 1.5 && top >= h) shine += `M${cx + hw * .35} ${h + len * .25}L${cx + hw * .3} ${h + len - hw * 1.1}`;
     }
     fBody.setAttribute('d', d + `L0 ${h}Z`); fShine.setAttribute('d', shine);
-    flood.style.transform = `translate3d(0,${Math.min(lerp(-total, 0, eio(cover)), top - h)}px,0)`;
+    flood.style.transform = `translate3d(0,${edge - h}px,0)`;
   }
 
   /* ---------------------------------------------------------------- one frame */
@@ -184,16 +191,17 @@
     // copy: each card arrives and leaves with its shot
     for (const c of chapters) {
       if (!c.pin) continue;
-      const v = t - c.i, din = eout(seg(v, .02, D)), dout = seg(v, 1 - D, .98); // in and out with the dissolves, rising through the cut
+      const v = t - c.i, din = eout(seg(v, .02, D)), dout = c.hold ? seg(v, .5, .66) : seg(v, 1 - D, .98); // in and out with the dissolves, rising through the cut; the price steps back as the cheddar melts in
       const op = c.i === 0 ? 1 - dout : din * (1 - dout); // the pins are fixed (.pins-fixed): only this moves a card, never the scroll
       c.pin.style.opacity = op;
       c.pin.style.visibility = op > .002 ? '' : 'hidden';
       c.pin.style.transform = reduce ? '' : `translate3d(0,${(1 - din) * 48 - dout * dout * dout * 48}px,0)`;
     }
-    const cover = DONE >= 0 ? seg(t - DONE, .52, .76) : 0; // poured over the price card before the menu's top comes up the screen
+    // poured over the price card before the menu's top comes up the screen (#secret is tall to give both beats room)
+    const melt = DONE >= 0 ? seg(t - DONE, .42, .64) : 0, flow = DONE >= 0 ? seg(t - DONE, .6, .86) : 0;
     const gapTop = GAP >= 0 ? chapters[GAP].el.getBoundingClientRect().top : Infinity;
-    paintFlood(cover, gapTop);
-    const off = cover >= 1 || (GAP >= 0 && i >= GAP);
+    paintFlood(melt, flow, gapTop);
+    const off = flow >= 1 || (GAP >= 0 && i >= GAP);
     document.documentElement.classList.toggle('film-off', off);
     if (off) return;
     ctx.fillStyle = '#0E0C0B'; ctx.fillRect(0, 0, W, H);
@@ -202,6 +210,11 @@
       if (reduce) { single(chapters[k - 1], t, time, 1); single(chapters[k], t, time, eio(x)); } // a plain short dissolve
       else cut(chapters[k - 1], chapters[k], x, t, time);
     } else if (shots[chapters[i].shot]) single(chapters[i], t, time, 1);
+    if (melt > 0) { // the footage takes the cheddar's warm light before the cheddar takes the screen
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, `rgba(255,166,0,${.32 * melt})`); g.addColorStop(.55, `rgba(255,166,0,${.1 * melt + .14 * flow})`); g.addColorStop(1, `rgba(255,166,0,${.2 * flow})`);
+      ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+    }
   }
 
   let tS = 0, last = performance.now(), forced = null;
