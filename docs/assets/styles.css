@@ -206,8 +206,9 @@ b { font-weight: 700; }
 
 /* without WebGL the copy simply reads top to bottom */
 /* over the footage the copy sits on a soft shade that fades out, never a box */
-.f-film .pin::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10,8,7,.82), rgba(10,8,7,.45) 38%, rgba(10,8,7,0) 62%); }
+.f-film .pin::before { content: ""; position: absolute; inset: -100vh 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10,8,7,.82), rgba(10,8,7,.45) 38%, rgba(10,8,7,0) 62%); }
 .f-film .pin:has(.at-right)::before { background: linear-gradient(270deg, rgba(10,8,7,.82), rgba(10,8,7,.45) 38%, rgba(10,8,7,0) 62%); }
+.f-film.done .pin::before { bottom: 0; } /* the shade runs past each pin so no edge crosses the footage mid-cut; not into the menu */
 .kicker { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
 .btn-red { background: var(--red); color: #fff; }
 .btn-red:hover { box-shadow: 0 0 0 6px rgba(216,1,35,.25); }
@@ -224,7 +225,8 @@ b { font-weight: 700; }
   .ch.done { height: 200vh; }
   .pin { align-items: flex-end; padding: 80px 18px 28px; }
   .card, .card.at-right, .contact .card { width: 100%; margin: 0; }
-  .f-film .pin::before, .f-film .pin:has(.at-right)::before { background: linear-gradient(0deg, rgba(10,8,7,.9), rgba(10,8,7,.55) 34%, rgba(10,8,7,0) 58%); }
+  .f-film .pin::before, .f-film .pin:has(.at-right)::before { inset: 0 0 -30vh; background: linear-gradient(0deg, rgba(10,8,7,0), rgba(10,8,7,.9) 23%, rgba(10,8,7,.55) 49%, rgba(10,8,7,0) 68%); } /* the same shade over the pin, fading out below it instead of ending on a line */
+  .f-film.done .pin::before { background: linear-gradient(0deg, rgba(10,8,7,.9), rgba(10,8,7,.55) 34%, rgba(10,8,7,0) 58%); }
   .num { font-size: 84px; margin-top: 6px; }
   .ing { font-size: clamp(46px, 13vw, 72px); }
   .hero-title { font-size: clamp(54px, 15vw, 90px); margin: 12px 0 16px; }

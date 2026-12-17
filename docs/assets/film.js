@@ -60,69 +60,94 @@
     return 0;
   }
 
-  /* ---------------------------------------------------------------- drawing */
+  /* ---------------------------------------------------------------- drawing: every cut is one camera move */
+  // A shot plays across its chapter and D into each neighbour, so the outgoing tail and the incoming head are both still
+  // moving while they dissolve. The camera never restarts: one slow push-in for the whole film that speeds up through
+  // every cut. On wide screens a cut between a full-bleed landscape shot and a portrait square morphs the frame itself.
+  const D = reduce ? .12 : .28, PUSH = .035, THROUGH = .04;
+  for (const c of chapters) { // a held chapter carries on the shot before it
+    const p = c.i && chapters[c.i - 1].shot === c.shot ? chapters[c.i - 1] : null;
+    c.from = p ? p.from : c.i ? c.i - D : 0; c.to = p ? p.to : c.i + 1 + D;
+  }
+  const isCut = k => { const a = chapters[k - 1], b = chapters[k]; return !!(a && b && shots[a.shot] && shots[b.shot] && a.shot !== b.shot); };
+  function cam(t) { let L = PUSH * t; for (let k = 1; k < chapters.length; k++) if (isCut(k)) L += THROUGH * eio(seg(t, k - D, k + D)); return L; }
+  const zoom = (c, t) => reduce ? 1 : Math.exp(cam(t) - cam(c.from));
+  function frameOf(c, t, time) {
+    const s = shots[c.shot];
+    if (c.i === 0 && !reduce) return (time * s.fps * .8) % (s.n - 6); // the hero loops on its own; its last frames dissolve into the first
+    return (s.n - 1) * seg(t, c.from, c.to);
+  }
+
   let W = 0, H = 0;
+  const lay = document.createElement('canvas'), lx = lay.getContext('2d'); // one shot, composed in its frame
+  const bl = document.createElement('canvas'), bx = bl.getContext('2d');   // and an out-of-focus copy at 1/8 size
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    W = canvas.width = Math.round(innerWidth * dpr); H = canvas.height = Math.round(innerHeight * dpr);
+    W = canvas.width = lay.width = Math.round(innerWidth * dpr); H = canvas.height = lay.height = Math.round(innerHeight * dpr);
+    bl.width = Math.round(W / 8); bl.height = Math.round(H / 8); bx.filter = 'blur(1.5px)'; bx.imageSmoothingQuality = 'medium';
     measure();
     if (M && Object.keys(M).length && pickSet() !== set) load();
   }
-  function cover(img, z, fy = .5) { // fill the canvas, zoomed by z around the centre
-    const k = Math.max(W / img.naturalWidth, H / img.naturalHeight) * z, w = img.naturalWidth * k, h = img.naturalHeight * k;
-    ctx.drawImage(img, (W - w) / 2, (H - h) * fy, w, h);
-  }
   // the reel and the crunch are portrait: on wide screens a square of them sits beside the copy, feathered into its blurred backdrop
-  const sq = document.createElement('canvas'), sx = sq.getContext('2d');
-  let mask = null;
-  function feather(n) {
-    if (mask && mask.width === n) return mask;
-    mask = document.createElement('canvas'); mask.width = mask.height = n;
-    const m = mask.getContext('2d'), d = m.createImageData(n, n), e = n * .14;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const t = clamp(Math.min(x, y, n - 1 - x, n - 1 - y) / e), a = t * t * (3 - 2 * t);
-      d.data.set([255, 255, 255, a * 255], (y * n + x) * 4);
+  const port = c => set === 'd' && shots[c.shot].kind === 'port';
+  function geom(c) {
+    if (!port(c)) return { x: 0, y: 0, w: W, h: H };
+    const n = Math.round(Math.min(H * .94, W * .54)), cx = W * (c.left ? .67 : .33), cy = H * .53;
+    return { x: cx - n / 2, y: cy - n / 2, w: n, h: n };
+  }
+  const mix = (a, b, e) => ({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e) });
+  const crop = (img, z, R) => { // the source rect that covers R, pushed in by z
+    const iw = img.naturalWidth, ih = img.naturalHeight, k = Math.min(iw / R.w, ih / R.h) / z, w = R.w * k, h = R.h * k;
+    return [(iw - w) / 2, (ih - h) / 2, w, h, R.x, R.y, R.w, R.h];
+  };
+  function compose(c, t, time, R, m) { // the shot into lay, cropped to R; m: 0 hard full-bleed edges … 1 the square's feather
+    const s = shots[c.shot], z = zoom(c, t), f = frameOf(c, t, time);
+    lx.globalCompositeOperation = 'source-over';
+    lx.clearRect(0, 0, W, H);
+    const put = (f, alpha) => { // frame blending makes 8 fps scrub like 60
+      const k = Math.floor(f), fr = f - k, a = nearest(s, k), b = fr > .02 ? nearest(s, Math.min(s.n - 1, k + 1)) : null;
+      if (!a) return;
+      lx.globalAlpha = alpha; lx.drawImage(a, ...crop(a, z, R));
+      if (b && b !== a) { lx.globalAlpha = alpha * fr; lx.drawImage(b, ...crop(b, z, R)); }
+    };
+    put(f, 1);
+    if (c.i === 0 && !reduce && f > s.n - 12) put(f - (s.n - 12), seg(f, s.n - 12, s.n - 6));
+    lx.globalAlpha = 1;
+    if (m > 0) {
+      const e = .14 * m * Math.min(R.w, R.h);
+      lx.globalCompositeOperation = 'destination-in';
+      for (const [g, L] of [[lx.createLinearGradient(R.x, 0, R.x + R.w, 0), R.w], [lx.createLinearGradient(0, R.y, 0, R.y + R.h), R.h]]) {
+        for (const q of [0, .25, .5, .75, 1]) { const col = `rgba(0,0,0,${q * q * (3 - 2 * q)})`; g.addColorStop(q * e / L, col); g.addColorStop(1 - q * e / L, col); }
+        lx.fillStyle = g; lx.fillRect(R.x, R.y, R.w, R.h);
+      }
+      lx.globalCompositeOperation = 'source-over';
     }
-    m.putImageData(d, 0, 0);
-    return mask;
+    return lay;
   }
-  function drawShot(name, f, alpha, z, left) {
-    const s = shots[name];
-    if (!s || alpha <= 0) return;
-    const k = Math.floor(f), fr = f - k, a = nearest(s, k), b = fr > .02 ? nearest(s, Math.min(s.n - 1, k + 1)) : null;
-    if (!a) return;
-    if (set === 'm' || s.kind === 'land') { // frame blending makes 8 fps scrub like 60
-      ctx.globalAlpha = alpha; cover(a, z, .5);
-      if (b && b !== a) { ctx.globalAlpha = alpha * fr; cover(b, z, .5); }
-      ctx.globalAlpha = 1;
-      return;
-    }
-    ctx.globalAlpha = alpha;
-    if (s.bg && s.bg.complete && s.bg.naturalWidth) cover(s.bg, 1 + (z - 1) * .4);
-    else { ctx.fillStyle = '#0E0C0B'; ctx.fillRect(0, 0, W, H); }
-    const n = Math.round(Math.min(H * .94, W * .54) * z);
-    if (sq.width !== n) sq.width = sq.height = n;
-    sx.globalCompositeOperation = 'source-over'; sx.globalAlpha = 1;
-    sx.clearRect(0, 0, n, n); sx.drawImage(a, 0, 0, n, n);
-    if (b && b !== a) { sx.globalAlpha = fr; sx.drawImage(b, 0, 0, n, n); sx.globalAlpha = 1; }
-    sx.globalCompositeOperation = 'destination-in'; sx.drawImage(feather(n), 0, 0);
-    const cx = W * (left ? .67 : .33);
-    ctx.drawImage(sq, cx - n / 2, H * .53 - n / 2);
-    ctx.globalAlpha = 1;
+  function show(src, alpha, op = 'source-over') {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha; ctx.globalCompositeOperation = op; ctx.drawImage(src, 0, 0, W, H);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
-  function frameOf(c, u, time) {
-    const s = shots[c.shot];
-    if (!s) return 0;
-    if (c.hold) return s.n - 1;
-    if (c.i === 0 && !reduce) return (time * s.fps * .8) % (s.n - 6); // the hero loops on its own; its last frames dissolve into the first
-    return (s.n - 1) * eio(seg(u, .08, .92));
+  const soft = () => { bx.clearRect(0, 0, bl.width, bl.height); bx.drawImage(lay, 0, 0, bl.width, bl.height); return bl; };
+  function backdrop(c, t, alpha) {
+    const img = shots[c.shot].bg;
+    if (!img || !img.complete || !img.naturalWidth) return;
+    ctx.globalAlpha = alpha; ctx.drawImage(img, ...crop(img, 1 + (zoom(c, t) - 1) * .4, { x: 0, y: 0, w: W, h: H })); ctx.globalAlpha = 1;
   }
-  function chapterShot(c, u, time, alpha) {
-    if (!shots[c.shot]) return;
-    const f = frameOf(c, u, time), z = reduce ? 1 : lerp(1.07, 1, eout(u));
-    drawShot(c.shot, f, alpha, z, c.left);
-    const s = shots[c.shot];
-    if (c.i === 0 && !reduce && f > s.n - 12) drawShot(c.shot, f - (s.n - 12), alpha * seg(f, s.n - 12, s.n - 6), z, c.left);
+  function single(c, t, time, alpha) { // one shot in its own frame
+    if (port(c)) backdrop(c, t, alpha);
+    show(compose(c, t, time, geom(c), +port(c)), alpha);
+  }
+  function cut(A, B, x, t, time) { // x: 0…1 across the dissolve; both shots share one frame that morphs from A's to B's
+    const e = eio(x), R = mix(geom(A), geom(B), e), m = lerp(+port(A), +port(B), e);
+    if (port(A)) backdrop(A, t, 1);
+    if (port(B)) backdrop(B, t, port(A) ? e : 1);
+    show(compose(A, t, time, R, m), 1);
+    show(soft(), .85 * eio(seg(x, .1, .9)));              // the outgoing shot drifts out of focus,
+    compose(B, t, time, R, m);
+    show(soft(), .75 * eout(seg(x, 0, .55)), 'lighten'); // the incoming one's highlights bloom through it first,
+    show(lay, eio(seg(x, .12, .95)));                     // then its picture resolves
   }
 
   /* ---------------------------------------------------------------- the cheddar flood (from their reel: the sauce takes over the screen) */
@@ -152,13 +177,13 @@
 
   /* ---------------------------------------------------------------- one frame */
   function paint(t, time) {
-    const i = Math.min(Math.floor(t), chapters.length - 1), u = t - i;
+    const i = Math.min(Math.floor(t), chapters.length - 1);
     // copy: each card arrives and leaves with its shot
     for (const c of chapters) {
       if (!c.pin) continue;
-      const v = t - c.i, a = reduce ? 1 : eout(seg(v, .02, .3)) * (1 - seg(v, .72, .97));
-      c.pin.style.opacity = c.i === 0 ? 1 - seg(v, .72, .97) : a;
-      c.pin.style.transform = reduce ? '' : `translate3d(0,${(1 - eout(seg(v, .02, .3))) * 48 - seg(v, .72, .97) * 48}px,0)`;
+      const v = t - c.i, din = eout(seg(v, .02, D)), dout = seg(v, 1 - D, .98); // in and out with the dissolves, rising through the cut
+      c.pin.style.opacity = c.i === 0 ? 1 - dout : reduce ? 1 : din * (1 - dout);
+      c.pin.style.transform = reduce ? '' : `translate3d(0,${(1 - din) * 48 - dout * dout * dout * 48}px,0)`;
     }
     const cover = DONE >= 0 ? seg(t - DONE, .66, .9) : 0;
     const gapTop = GAP >= 0 ? chapters[GAP].el.getBoundingClientRect().top : 1;
@@ -166,12 +191,12 @@
     const off = cover >= 1 || (GAP >= 0 && i >= GAP);
     document.documentElement.classList.toggle('film-off', off);
     if (off) return;
-    // a shot holds its first and last frames; neighbours dissolve across the band change (t = k ± .18)
-    const k = Math.round(t), d = t - k;
-    if (k >= 1 && k < chapters.length && Math.abs(d) < .18 && shots[chapters[k].shot]) {
-      chapterShot(chapters[k - 1], clamp(t - (k - 1)), time, 1);
-      chapterShot(chapters[k], clamp(t - k), time, eio((d + .18) / .36));
-    } else chapterShot(chapters[i], u, time, 1);
+    ctx.fillStyle = '#0E0C0B'; ctx.fillRect(0, 0, W, H);
+    const k = Math.round(t), x = (t - k + D) / (2 * D);
+    if (x > 0 && x < 1 && isCut(k)) {
+      if (reduce) { single(chapters[k - 1], t, time, 1); single(chapters[k], t, time, eio(x)); } // a plain short dissolve
+      else cut(chapters[k - 1], chapters[k], x, t, time);
+    } else if (shots[chapters[i].shot]) single(chapters[i], t, time, 1);
   }
 
   let tS = 0, last = performance.now(), forced = null;
