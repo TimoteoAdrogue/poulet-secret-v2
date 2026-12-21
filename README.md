@@ -10,13 +10,18 @@ floods the screen and the rest of the site (menu, story, address, contact) is a 
 - `docs/` is the published site. No build step.
 - `docs/assets/film.js`: draws the shot frames on a canvas from the native scroll position (no wheel smoothing),
   one unit of t per `[data-film]` section; frame blending, dissolves between shots, the hold on the last frame and the
-  SVG cheddar flood. `window.__film.set(t)` puts it at any t for checks.
+  SVG cheddar flood. It repaints only when t moves (or a frame arrives, or the hero loops), and sizes the canvas from
+  its own 100lvh box so a phone's toolbar never stretches it. It adds `film-on` to `<html>`: without it (no JS, or a
+  failure) the canvas stays hidden and the copy reads over the black sections. `window.__film.set(t)` puts it at any t.
+- Display type on the film cards scales with the height as well as the width, so every card clears the bar from
+  2560x1300 down to 1280x600 laptops; phones held sideways get the copy beside the footage, as on desktop.
 - `docs/assets/film/<shot>/{d,m}/`: WebP frames, desktop and phone crops, made by `python3 tools/film.py <clips folder>`
   (one warm grade for every clip). The bun and bacon frames were lifted afterwards with Pillow (gamma, colour).
 - `docs/assets/site.js`: opening hours, menu tabs and "Menu" prices, the ink of the bar and recipe line.
   `ORDER_URL` re-enables every "Commander" button once the client gives a working ordering link.
 - Copy is verbatim from their site, TV menu and hours (`source/SOURCE.md`).
-- Check: `node tools/shots.mjs <url> <outdir> 1440x900 0.4 2.5 6.5 8.4` (headless Chrome screenshots at any t).
+- Check: `node tools/shots.mjs <url> <outdir> 1440x900 0.4 2.5 6.5 8.4` (headless screenshots at any t; uses a local or
+  npx-cached Playwright, and installed Chrome or else Playwright's Chromium).
 
 Footage: the client's own Instagram reel (Cheesy Bacon, with @urstory.ch) for the burger, the pour and the bacon bits;
 Pexels (free licence, no attribution required): 9829921 (crunch), 12282853 (buns and bacon on the griddle),

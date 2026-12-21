@@ -41,6 +41,11 @@ b { font-weight: 700; }
 .grain { position: fixed; inset: -60px; z-index: 1; pointer-events: none; background: url(img/grain.png); opacity: .5; mix-blend-mode: overlay; animation: grain .6s steps(5) infinite; transition: opacity .5s; }
 @keyframes grain { 0% { translate: 0 0; } 20% { translate: -23px 14px; } 40% { translate: 17px -31px; } 60% { translate: -9px 27px; } 80% { translate: 29px 6px; } }
 .film-off .film, .film-off .grain { opacity: 0; }
+.film-off .grain { animation-play-state: paused; }
+html:not(.film-on) .film, html:not(.film-on) .grain { display: none; } /* until film.js runs (or if it never does) the black sections carry the copy and the yellow pages stay yellow */
+/* without scripts nothing follows the scroll or the clock: the bar keeps a dark ground, no recipe line, no open/closed sign */
+html:not(.js) .bar { background: var(--black); }
+html:not(.js) .recipe, html:not(.js) .neon { display: none; }
 @media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
 .flood { position: fixed; left: 0; top: 0; width: 100vw; z-index: 30; pointer-events: none; visibility: hidden; overflow: visible; }
 .flood-body { fill: url(#flood-g); }
@@ -88,7 +93,7 @@ b { font-weight: 700; }
 .card { pointer-events: auto; width: min(560px, 46vw); }
 .card.at-right { margin-left: auto; }
 
-.hero-title { font: var(--display); font-stretch: 75%; text-transform: uppercase; font-size: clamp(64px, 9.6vw, 168px); margin: 18px 0 26px; }
+.hero-title { font: var(--display); font-stretch: 75%; text-transform: uppercase; font-size: clamp(52px, min(9.6vw, 29vh - 116px), 140px); margin: 18px 0 26px; } /* by height too: the whole card stays clear of the bar on laptop screens */
 .hero-title span { display: block; }
 .hero-title em { font-style: normal; color: transparent; -webkit-text-stroke: 2px var(--cream); }
 .lead { font-size: clamp(17px, 1.35vw, 20px); max-width: 25em; margin-bottom: 28px; }
@@ -109,10 +114,10 @@ b { font-weight: 700; }
 .card > .badge:first-child { margin: 0 0 6px; }
 
 .done .eyebrow { margin-bottom: 12px; }
-.done .ing { margin: 12px 0 18px; font-size: clamp(64px, 8.6vw, 150px); }
+.done .ing { margin: 12px 0 18px; font-size: clamp(52px, min(8.6vw, 30vh - 120px), 150px); }
 .desc { font-size: clamp(17px, 1.4vw, 20px); max-width: 26em; }
 .price { margin: 22px 0 6px; font-weight: 700; font-size: 18px; }
-.price b { font: var(--display); font-stretch: 75%; font-size: clamp(54px, 6vw, 88px); margin-right: 6px; }
+.price b { font: var(--display); font-stretch: 75%; font-size: clamp(48px, min(6vw, 10vh), 88px); margin-right: 6px; }
 .price span { display: block; font-weight: 600; opacity: .8; }
 .done .ctas { margin-top: 24px; }
 
@@ -209,7 +214,6 @@ b { font-weight: 700; }
 .foot-links a { text-decoration: none; opacity: .8; }
 .foot-links a:hover { opacity: 1; text-decoration: underline; }
 
-/* without WebGL the copy simply reads top to bottom */
 /* over the footage the copy sits on a soft shade that fades out, never a box */
 .f-film .pin::before { content: ""; position: absolute; inset: -100vh 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10,8,7,.82), rgba(10,8,7,.45) 38%, rgba(10,8,7,0) 62%); }
 .f-film .pin:has(.at-right)::before { background: linear-gradient(270deg, rgba(10,8,7,.82), rgba(10,8,7,.45) 38%, rgba(10,8,7,0) 62%); }
@@ -221,6 +225,7 @@ b { font-weight: 700; }
 .rv { opacity: 0; translate: 0 48px; transition: opacity .9s ease var(--d, 0ms), translate 1.1s cubic-bezier(.16,.8,.24,1) var(--d, 0ms); } /* site.js: the yellow pages rise in as they come up */
 .rv.is-in { opacity: 1; translate: 0 0; }
 .pins-fixed .f-film .pin { position: fixed; inset: 0 0 auto; } /* film.js fades each card in place; the sections only give the scroll its length */
+@media (min-width: 900px) { .hero .pin { padding-bottom: 60px; } } /* the recipe line only comes in at step 01: the hero card can use the room */
 
 /* ------------------------------------------------------------- phones: the burger takes the top of the screen, the copy the bottom */
 @media (max-width: 899px) {
@@ -245,4 +250,29 @@ b { font-weight: 700; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hours div, .place div { grid-template-columns: 1fr; gap: 2px; }
   .form { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------- phones held sideways: film.js frames the footage as on a desktop (beside the copy), so the copy goes back beside it, sized by the height */
+@media (max-width: 899px) and (min-aspect-ratio: 1/1) {
+  .bar { padding-block: 8px; }
+  .bar-logo img { height: 34px; }
+  .pin { align-items: center; padding: 56px 24px 12px; }
+  .card { width: min(460px, 54vw); }
+  .card.at-right { margin-left: auto; }
+  .f-film .pin::before, .f-film.done .pin::before { inset: -100vh 0; background: linear-gradient(90deg, rgba(10,8,7,.85), rgba(10,8,7,.5) 45%, rgba(10,8,7,0) 72%); }
+  .f-film .pin:has(.at-right)::before { inset: -100vh 0; background: linear-gradient(270deg, rgba(10,8,7,.85), rgba(10,8,7,.5) 45%, rgba(10,8,7,0) 72%); }
+  .f-film.done .pin::before { bottom: 0; }
+  .f-film .btn { min-height: 42px; padding: 0 20px; }
+  .hero-title { font-size: min(7.5vw, 12.5vh); margin: 6px 0 10px; }
+  .lead { font-size: 14px; line-height: 1.4; margin-bottom: 12px; }
+  .hero .tags { display: none; } /* they come back on step 02 */
+  .num { font-size: min(11vw, 21vh); margin-top: 0; }
+  .ing, .done .ing { font-size: min(7vw, 12.5vh); }
+  .done .ing { margin: 6px 0 8px; }
+  .line { font-size: 15px; margin-top: 8px; }
+  .tags { margin-top: 12px; }
+  .desc { font-size: 14px; line-height: 1.4; }
+  .price { margin: 10px 0 0; font-size: 15px; }
+  .price b { font-size: min(6vw, 11vh); }
+  .done .ctas { margin-top: 12px; }
 }

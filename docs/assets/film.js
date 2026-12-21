@@ -26,7 +26,7 @@
     while (busy < 6 && queue.length) {
       const img = queue.shift();
       busy++;
-      img.onload = img.onerror = () => { busy--; img.done = true; img.ok = img.naturalWidth > 0; pump(); };
+      img.onload = img.onerror = () => { busy--; img.done = true; img.ok = img.naturalWidth > 0; dirty = true; pump(); };
       img.src = img.dataset.src;
     }
   }
@@ -35,7 +35,7 @@
     shots = {};
     for (const [name, s] of Object.entries(M)) {
       const frames = Array.from({ length: s.n }, (_, k) => { const im = new Image(); im.decoding = 'async'; im.dataset.src = `${ROOT}${name}/${set}/${String(k + 1).padStart(3, '0')}.webp`; return im; });
-      const bg = set === 'd' && s.kind === 'port' ? Object.assign(new Image(), { src: `${ROOT}${name}/bg.webp` }) : null;
+      const bg = set === 'd' && s.kind === 'port' ? Object.assign(new Image(), { onload: () => { dirty = true; }, src: `${ROOT}${name}/bg.webp` }) : null;
       shots[name] = { ...s, frames, bg };
     }
     const here = Math.max(0, Math.floor(scrollT()));
@@ -52,8 +52,8 @@
   };
 
   /* ---------------------------------------------------------------- scroll → t */
-  let tops = [], hs = [];
-  function measure() { tops = chapters.map(c => c.el.getBoundingClientRect().top + scrollY); hs = chapters.map(c => c.el.offsetHeight); }
+  let tops = [], hs = [], dirty = true; // dirty: something other than t changed (layout, size, a frame arrived), so the next frame repaints
+  function measure() { tops = chapters.map(c => c.el.getBoundingClientRect().top + scrollY); hs = chapters.map(c => c.el.offsetHeight); dirty = true; }
   function scrollT() {
     const c = scrollY + innerHeight / 2;
     for (let i = chapters.length - 1; i >= 0; i--) if (c >= tops[i]) return Math.min(i + (c - tops[i]) / hs[i], chapters.length);
@@ -82,9 +82,14 @@
   const lay = document.createElement('canvas'), lx = lay.getContext('2d'); // one shot, composed in its frame
   const bl = document.createElement('canvas'), bx = bl.getContext('2d');   // and an out-of-focus copy at 1/8 size
   function resize() {
+    // sized from the canvas's own box (100lvh), not innerHeight: on phones the toolbar coming and going changes innerHeight
+    // while scrolling; the footage would be drawn for one height and stretched to the other, and the canvas reallocated each time
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    W = canvas.width = lay.width = Math.round(innerWidth * dpr); H = canvas.height = lay.height = Math.round(innerHeight * dpr);
-    bl.width = Math.round(W / 8); bl.height = Math.round(H / 8); bx.filter = 'blur(1.5px)'; bx.imageSmoothingQuality = 'medium';
+    const w = Math.round((canvas.clientWidth || innerWidth) * dpr), h = Math.round((canvas.clientHeight || innerHeight) * dpr);
+    if (w !== W || h !== H) {
+      W = canvas.width = lay.width = w; H = canvas.height = lay.height = h;
+      bl.width = Math.round(W / 8); bl.height = Math.round(H / 8); bx.filter = 'blur(1.5px)'; bx.imageSmoothingQuality = 'medium';
+    }
     measure();
     if (M && Object.keys(M).length && pickSet() !== set) load();
   }
@@ -217,16 +222,18 @@
     }
   }
 
-  let tS = 0, last = performance.now(), forced = null;
+  let tS = 0, last = performance.now(), forced = null, painted = NaN;
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     const tT = forced ?? scrollT();
     tS = reduce || forced !== null || Math.abs(tT - tS) > 1.5 ? tT : lerp(tS, tT, 1 - Math.exp(-dt * 10)); // long jumps cut, short ones glide
     if (Math.abs(tT - tS) < 1e-4) tS = tT;
-    paint(tS, now / 1000);
+    // a still reader sees a still frame: repaint only when t moved or something else did, except while the hero loops on its own
+    if (dirty || tS !== painted || (!reduce && tS < 1 + D)) { dirty = false; painted = tS; paint(tS, now / 1000); }
     requestAnimationFrame(frame);
   }
 
+  document.documentElement.classList.add('film-on'); // shows the canvas and grain (styles.css): without this script the page reads on its own
   addEventListener('resize', resize);
   addEventListener('load', measure);
   new ResizeObserver(measure).observe(document.body);

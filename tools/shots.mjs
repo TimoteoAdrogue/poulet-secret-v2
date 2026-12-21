@@ -1,9 +1,21 @@
 // Screenshots of the film at chosen chapter positions t (headless Chrome).
 // node tools/shots.mjs <url> <outdir> <width>x<height> t1 t2 ...
-import { chromium } from '/Users/adroguetimoteo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs';
+import { createRequire } from 'module';
+import { existsSync, readdirSync } from 'fs';
+import { homedir } from 'os';
+import { join } from 'path';
+const require = createRequire(import.meta.url);
+function playwright() { // installed here or on NODE_PATH, else a copy npx fetched once (~/.npm/_npx/*)
+  try { return require('playwright'); } catch {}
+  const npx = join(homedir(), '.npm/_npx');
+  for (const d of existsSync(npx) ? readdirSync(npx) : []) { const m = join(npx, d, 'node_modules/playwright'); if (existsSync(m)) return require(m); }
+  throw new Error('playwright not found: npm i -D playwright, or set NODE_PATH to a node_modules that has it');
+}
+const { chromium } = playwright();
 const [url, out, size, ...ts] = process.argv.slice(2);
 const [w, h] = size.split('x').map(Number);
-const b = await chromium.launch({ channel: 'chrome', args: ['--use-mock-keychain', '--password-store=basic', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const args = ['--use-mock-keychain', '--password-store=basic'];
+const b = await chromium.launch({ channel: 'chrome', args }).catch(() => chromium.launch({ args })); // installed Chrome, else Playwright's own Chromium
 const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 const logs = [];
 p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text()); });
