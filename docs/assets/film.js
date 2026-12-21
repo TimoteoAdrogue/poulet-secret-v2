@@ -35,8 +35,7 @@
     shots = {};
     for (const [name, s] of Object.entries(M)) {
       const frames = Array.from({ length: s.n }, (_, k) => { const im = new Image(); im.decoding = 'async'; im.dataset.src = `${ROOT}${name}/${set}/${String(k + 1).padStart(3, '0')}.webp`; return im; });
-      const bg = set === 'd' && s.kind === 'port' ? Object.assign(new Image(), { onload: () => { dirty = true; }, src: `${ROOT}${name}/bg.webp` }) : null;
-      shots[name] = { ...s, frames, bg };
+      shots[name] = { ...s, frames };
     }
     const here = Math.max(0, Math.floor(scrollT()));
     const order = chapters.filter(c => shots[c.shot]).sort((a, b) => Math.abs(a.i - here) - Math.abs(b.i - here)).map(c => c.shot);
@@ -65,6 +64,7 @@
   // moving while they dissolve. The camera never restarts: one slow push-in for the whole film that speeds up through
   // every cut. On wide screens a cut between a full-bleed landscape shot and a portrait square morphs the frame itself.
   const D = reduce ? .12 : .28, PUSH = .035, THROUGH = .04;
+  const MELT = .46, EXT = .7; // a portrait shot melts into the copy's side over this share of its width; its plate there shows at EXT
   for (const c of chapters) { // a held chapter carries on the shot before it
     const p = c.i && chapters[c.i - 1].shot === c.shot ? chapters[c.i - 1] : null;
     c.from = p ? p.from : c.i ? c.i - D : 0; c.to = p ? p.to : c.i + 1 + D;
@@ -81,6 +81,8 @@
   let W = 0, H = 0;
   const lay = document.createElement('canvas'), lx = lay.getContext('2d'); // one shot, composed in its frame
   const bl = document.createElement('canvas'), bx = bl.getContext('2d');   // and an out-of-focus copy at 1/8 size
+  const ext = document.createElement('canvas'), ex = ext.getContext('2d'); // a portrait shot's plate carried on under the copy, 1/10 size:
+  const ex0 = document.createElement('canvas'), e0 = ex0.getContext('2d'); // put together sharp here first, then blurred in one pass (no seam)
   function resize() {
     // sized from the canvas's own box (100lvh), not innerHeight: on phones the toolbar coming and going changes innerHeight
     // while scrolling; the footage would be drawn for one height and stretched to the other, and the canvas reallocated each time
@@ -89,23 +91,26 @@
     if (w !== W || h !== H) {
       W = canvas.width = lay.width = w; H = canvas.height = lay.height = h;
       bl.width = Math.round(W / 8); bl.height = Math.round(H / 8); bx.filter = 'blur(1.5px)'; bx.imageSmoothingQuality = 'medium';
+      ext.width = ex0.width = Math.round(W / 10); ext.height = ex0.height = Math.round(H / 10); ex.filter = 'blur(2px)'; e0.imageSmoothingQuality = 'medium';
     }
     measure();
     if (M && Object.keys(M).length && pickSet() !== set) load();
   }
-  // the reel and the crunch are portrait: on wide screens a square of them sits beside the copy, feathered into its blurred backdrop
+  // the reel and the crunch are portrait: on wide screens they fill the screen's height on the far side from the copy and
+  // run off that edge; the side towards the copy melts into the dark the copy sits on, so shot and copy are one frame, no box
   const port = c => set === 'd' && shots[c.shot].kind === 'port';
+  const side = c => c.left ? -1 : 1; // which way the copy is from the shot
   function geom(c) {
     if (!port(c)) return { x: 0, y: 0, w: W, h: H };
-    const n = Math.round(Math.min(H * .94, W * .54)), cx = W * (c.left ? .67 : .33), cy = H * .53;
-    return { x: cx - n / 2, y: cy - n / 2, w: n, h: n };
+    const w = Math.round(Math.min(W * .64, H * 1.3));
+    return { x: c.left ? W - w : 0, y: 0, w, h: H };
   }
   const mix = (a, b, e) => ({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e) });
   const crop = (img, z, R) => { // the source rect that covers R, pushed in by z
     const iw = img.naturalWidth, ih = img.naturalHeight, k = Math.min(iw / R.w, ih / R.h) / z, w = R.w * k, h = R.h * k;
     return [(iw - w) / 2, (ih - h) / 2, w, h, R.x, R.y, R.w, R.h];
   };
-  function compose(c, t, time, R, m) { // the shot into lay, cropped to R; m: 0 hard full-bleed edges … 1 the square's feather
+  function compose(c, t, time, R, m, sd) { // the shot into lay, cropped to R; m: 0 full-bleed … 1 its edge towards the copy (sd) melted away
     const s = shots[c.shot], z = zoom(c, t), f = frameOf(c, t, time);
     lx.globalCompositeOperation = 'source-over';
     lx.clearRect(0, 0, W, H);
@@ -118,13 +123,20 @@
     put(f, 1);
     if (c.i === 0 && !reduce && f > s.n - 12) put(f - (s.n - 12), seg(f, s.n - 12, s.n - 6));
     lx.globalAlpha = 1;
-    if (m > 0) {
-      const e = .14 * m * Math.min(R.w, R.h);
-      lx.globalCompositeOperation = 'destination-in';
-      for (const [g, L] of [[lx.createLinearGradient(R.x, 0, R.x + R.w, 0), R.w], [lx.createLinearGradient(0, R.y, 0, R.y + R.h), R.h]]) {
-        for (const q of [0, .25, .5, .75, 1]) { const col = `rgba(0,0,0,${q * q * (3 - 2 * q)})`; g.addColorStop(q * e / L, col); g.addColorStop(1 - q * e / L, col); }
-        lx.fillStyle = g; lx.fillRect(R.x, R.y, R.w, R.h);
+    if (m > 0) { // the plate under the copy: the shot's own edge strip, mirrored at the seam and stretched to the screen's edge, out of focus
+      const k = ext.width / W, S = .2 * R.w, a = sd < 0 ? 0 : R.x + R.w, b = sd < 0 ? R.x : W; // the copy's side of the screen: a…b
+      e0.clearRect(0, 0, ex0.width, ex0.height);
+      e0.drawImage(lay, R.x, R.y, R.w, R.h, R.x * k, R.y * k, R.w * k, R.h * k);
+      if (b - a > 1) {
+        e0.save(); e0.translate((sd < 0 ? b : W) * k, 0); e0.scale(-1, 1);
+        e0.drawImage(lay, sd < 0 ? R.x : R.x + R.w - S, R.y, S, R.h, 0, R.y * k, (b - a) * k, R.h * k);
+        e0.restore();
       }
+      ex.clearRect(0, 0, ext.width, ext.height); ex.drawImage(ex0, 0, 0);
+      // then the shot itself takes a long, eased fade on the copy's side only: its other three edges are the screen's
+      const F = MELT * m * R.w, x0 = sd < 0 ? R.x : R.x + R.w, g = lx.createLinearGradient(x0, 0, x0 - sd * F, 0);
+      for (const q of [0, .2, .4, .6, .8, 1]) g.addColorStop(q, `rgba(0,0,0,${q * q * (3 - 2 * q)})`);
+      lx.globalCompositeOperation = 'destination-in'; lx.fillStyle = g; lx.fillRect(R.x, R.y, R.w, R.h);
       lx.globalCompositeOperation = 'source-over';
     }
     return lay;
@@ -135,24 +147,21 @@
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   const soft = () => { bx.clearRect(0, 0, bl.width, bl.height); bx.drawImage(lay, 0, 0, bl.width, bl.height); return bl; };
-  function backdrop(c, t, alpha) {
-    const img = shots[c.shot].bg;
-    if (!img || !img.complete || !img.naturalWidth) return;
-    ctx.globalAlpha = alpha; ctx.drawImage(img, ...crop(img, 1 + (zoom(c, t) - 1) * .4, { x: 0, y: 0, w: W, h: H })); ctx.globalAlpha = 1;
-  }
   function single(c, t, time, alpha) { // one shot in its own frame
-    if (port(c)) backdrop(c, t, alpha);
-    show(compose(c, t, time, geom(c), +port(c)), alpha);
+    const p = port(c), L = compose(c, t, time, geom(c), +p, side(c));
+    if (p) show(ext, alpha * EXT);
+    show(L, alpha);
   }
   function cut(A, B, x, t, time) { // x: 0…1 across the dissolve; both shots share one frame that morphs from A's to B's
-    const e = eio(x), R = mix(geom(A), geom(B), e), m = lerp(+port(A), +port(B), e);
-    if (port(A)) backdrop(A, t, 1);
-    if (port(B)) backdrop(B, t, port(A) ? e : 1);
-    show(compose(A, t, time, R, m), 1);
+    const e = eio(x), R = mix(geom(A), geom(B), e), m = lerp(+port(A), +port(B), e), sd = side(port(B) ? B : A), k = eio(seg(x, .12, .95));
+    compose(A, t, time, R, m, sd);
+    if (m > 0) show(ext, EXT);
+    show(lay, 1);
     show(soft(), .85 * eio(seg(x, .1, .9)));              // the outgoing shot drifts out of focus,
-    compose(B, t, time, R, m);
+    compose(B, t, time, R, m, sd);
+    if (m > 0) show(ext, EXT * k);
     show(soft(), .75 * eout(seg(x, 0, .55)), 'lighten'); // the incoming one's highlights bloom through it first,
-    show(lay, eio(seg(x, .12, .95)));                     // then its picture resolves
+    show(lay, k);                                         // then its picture resolves
   }
 
   /* ---------------------------------------------------------------- the cheddar flood (from their reel: the sauce takes over the screen) */

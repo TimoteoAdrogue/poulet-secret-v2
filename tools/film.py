@@ -5,7 +5,7 @@
 
 Writes docs/assets/film/<shot>/{d,m}/NNN.webp and docs/assets/film/manifest.json.
 d = desktop: landscape clips at 1280x720, portrait clips as a 720x720 square around the subject
-    (the page draws it beside the copy over a blurred, darkened copy of itself, bg.webp).
+    (the page runs it full height off the screen's edge and melts it into the copy's side).
 m = phone: everything at 720x1280; landscape clips are cropped around their subject.
 Sources: Pexels (free licence) and the client's own Instagram reel; see README.
 """
@@ -65,12 +65,6 @@ for name, (src, ss, t, fps, grade, kind, focus) in SHOTS.items():
         y = min(max(0, round(focus * h - w / 2)), h - w)
         d = f'crop={w}:{w}:0:{y},{grade},scale=720:720:flags=lanczos'
         m = f'{grade},{VIG},scale=720:1280:flags=lanczos'
-        # the soft backdrop the square sits on: one frame from the middle, blurred and darkened
-        (OUT / name).mkdir(parents=True, exist_ok=True)
-        bg = OUT / name / 'bg.png'
-        ff(['-ss', str(ss + t / 2), '-i', str(src), '-frames:v', '1', '-vf',
-            f'{grade},scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,gblur=sigma=38,eq=brightness=-.18:saturation=.8', str(bg)])
-        Image.open(bg).convert('RGB').save(bg.with_suffix('.webp'), quality=55, method=6); bg.unlink()
     nd = frames(src, ss, t, fps, d, OUT / name / 'd', 60)
     nm = frames(src, ss, t, fps, m, OUT / name / 'm', 58)
     manifest[name] = {'n': min(nd, nm), 'fps': fps, 'kind': kind}
