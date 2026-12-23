@@ -88,6 +88,8 @@ html:not(.js) .recipe, html:not(.js) .neon { display: none; }
 /* ------------------------------------------------------------- chapters: the copy pins while the burger is built behind it */
 .ch { height: 170vh; }
 .ch.hero { height: 150vh; }
+#s06 .card { max-width: 38vw; } /* its long title keeps clear of the burger */
+#s06 { height: 230vh; } /* the pour plays start to finish inside its own chapter */
 .ch.done { height: 340vh; } /* the price card, then the cheddar melts in and pours: two beats need the room */
 .pin { position: sticky; top: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; align-items: center; padding: 90px var(--gut) 110px; pointer-events: none; }
 .card { pointer-events: auto; width: min(560px, 46vw); }
@@ -235,6 +237,8 @@ html:not(.js) .recipe, html:not(.js) .neon { display: none; }
   .status { margin-right: 0; }
   .recipe, .cue { display: none; }
   .ch { height: 150vh; }
+  #s06 { height: 200vh; }
+  #s06 .card { max-width: none; }
   .ch.done { height: 300vh; }
   .pin { align-items: flex-end; padding: 80px 18px 28px; }
   .card, .card.at-right, .contact .card { width: 100%; margin: 0; }
@@ -254,6 +258,7 @@ html:not(.js) .recipe, html:not(.js) .neon { display: none; }
 
 /* ------------------------------------------------------------- phones held sideways: film.js frames the footage as on a desktop (beside the copy), so the copy goes back beside it, sized by the height */
 @media (max-width: 899px) and (min-aspect-ratio: 1/1) {
+  #s06 .card { max-width: 40vw; }
   .bar { padding-block: 8px; }
   .bar-logo img { height: 34px; }
   .pin { align-items: center; padding: 56px 24px 12px; }

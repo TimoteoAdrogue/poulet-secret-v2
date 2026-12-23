@@ -15,6 +15,8 @@ floods the screen and the rest of the site (menu, story, address, contact) is a 
   one frame rather than an image beside text. It repaints only when t moves (or a frame arrives, or the hero loops), and sizes the canvas from
   its own 100lvh box so a phone's toolbar never stretches it. It adds `film-on` to `<html>`: without it (no JS, or a
   failure) the canvas stays hidden and the copy reads over the black sections. `window.__film.set(t)` puts it at any t.
+  Land, pour and bits are one locked reel shot of one burger: their joins are match cuts (`REEL`, `joins`), so keep them on a still burger.
+- `tools/check.mjs <url>`: cards clear, burger continuous, menu readable by wheel and by link, at five screen sizes.
 - Display type on the film cards scales with the height as well as the width, so every card clears the bar from
   2560x1300 down to 1280x600 laptops; phones held sideways get the copy beside the footage, as on desktop.
 - `docs/assets/film/<shot>/{d,m}/`: WebP frames, desktop and phone crops, made by `python3 tools/film.py <clips folder>`

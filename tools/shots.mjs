@@ -33,7 +33,7 @@ for (const t of ts.map(Number)) {
     window.__film.set(t); window.__film.frame();
     dispatchEvent(new Event('scroll'));
   }, t);
-  await p.waitForTimeout(350);
+  await p.waitForTimeout(550);
   await p.screenshot({ path: `${out}/t${t.toFixed(2)}-${w}.png` });
 }
 console.log(logs.slice(0, 12).join('\n') || 'no console errors');

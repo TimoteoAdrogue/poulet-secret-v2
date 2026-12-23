@@ -29,7 +29,7 @@ SHOTS = {
     'bun':    ('12282853.mp4', 0.5, 8.0, 8, WARM, 'land', .55),
     'fry':    ('3192360.mp4', 1.0, 7.5, 8, BASE, 'land', .55),
     'sauce':  ('7008581.mp4', 1.0, 9.0, 8, BASE, 'land', .46),
-    'bacon':  ('12282853.mp4', 53.0, 8.0, 8, BACON, 'land', .55),
+    'bacon':  ('12282853.mp4', 53.0, 7.6, 8, BACON, 'land', .55),
     'land':   ('reel.mp4', 0.0, 3.0, 10, REEL, 'port', .6),
     'pour':   ('reel.mp4', 6.5, 11.5, 10, REEL, 'port', .6),
     'bits':   ('reel.mp4', 21.0, 7.0, 10, REEL, 'port', .6),
