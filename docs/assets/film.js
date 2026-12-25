@@ -1,6 +1,6 @@
 // The film: real footage drawn frame by frame from the native scroll position. One unit of t per [data-film]
 // section; each section plays its shot, neighbouring shots dissolve into each other at the band change, and
-// the last shot is held under the price before the cheddar floods the page into the yellow template.
+// the last shot is held under the price before the cheese floods the page into the yellow template.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -15,11 +15,11 @@
   const canvas = $('.film'), ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const chapters = $$('[data-film]').map((el, i) => ({ el, i, shot: el.dataset.film, hold: el.hasAttribute('data-hold'),
-    pin: $('.pin', el), left: !!$('.card.at-left', el) }));
+    join: el.hasAttribute('data-join'), pin: $('.pin', el) }));
   const DONE = chapters.findIndex(c => c.hold), GAP = chapters.findIndex(c => c.shot === 'gap');
   let M = {}, set = '', shots = {};
 
-  /* ---------------------------------------------------------------- loading: the shot under the reader first, then outwards */
+  /* ---------------------------------------------------------------- loading: the shot under the reader, the next three and the last one; the rest when the reader gets there */
   const pickSet = () => innerWidth / innerHeight >= 1 ? 'd' : 'm';
   let queue = [], busy = 0;
   function pump() {
@@ -37,12 +37,18 @@
       const frames = Array.from({ length: s.n }, (_, k) => { const im = new Image(); im.decoding = 'async'; im.dataset.src = `${ROOT}${name}/${set}/${String(k + 1).padStart(3, '0')}.webp`; return im; });
       shots[name] = { ...s, frames };
     }
-    const here = Math.max(0, Math.floor(scrollT()));
-    const order = chapters.filter(c => shots[c.shot]).sort((a, b) => Math.abs(a.i - here) - Math.abs(b.i - here)).map(c => c.shot);
+    queue = []; near = -1; want();
+  }
+  let near = -1;
+  function want(all) { // someone who goes straight to the menu never pays for the film
+    const here = Math.floor(scrollT());
+    if (here === near && !all) return;
+    near = here;
+    const order = chapters.filter(c => shots[c.shot] && (all || c.i >= here - 1 && c.i <= here + 3)).sort((a, b) => Math.abs(a.i - here - .1) - Math.abs(b.i - here - .1)).map(c => c.shot);
     queue = [...new Set(order)].flatMap(n => { // first frame, last frame, then every 4th, then the rest
       const f = shots[n].frames, idx = [0, f.length - 1, ...f.keys()].filter((k, j, a) => a.indexOf(k) === j);
       return [...idx.filter(k => k % 4 === 0), ...idx.filter(k => k % 4)].map(k => f[k]);
-    });
+    }).filter(im => !im.src);
     pump();
   }
   const nearest = (s, k) => { // the closest frame already in memory
@@ -67,25 +73,23 @@
   // moving while they dissolve. The camera never restarts: one slow push-in for the whole film that speeds up through
   // every cut. On wide screens a cut between a full-bleed landscape shot and a portrait square morphs the frame itself.
   const D = reduce ? .12 : .28, PUSH = .035, THROUGH = .04;
-  const EXT = .7; // how strongly a portrait shot's plate shows under the copy
-  // Their reel is one locked camera on one burger, cut in three. Those joins are match cuts: the outgoing shot has finished
-  // (cheddar fully down), the incoming one has not started, and the camera runs on, so the burger is the same burger
-  // before and after, never two half-done ones on top of each other.
-  const REEL = new Set(['land', 'pour', 'bits']), J = .1;
-  const joins = k => { const a = chapters[k - 1], b = chapters[k]; return !!(a && b && a.shot !== b.shot && REEL.has(a.shot) && REEL.has(b.shot)); };
-  const fade = c => REEL.has(c.shot) ? .2 : .46; // the share of a portrait shot that melts into the copy's side: on the reel it ends where the burger begins
+  const EXT = .42, PAPER = '#F6F0E6'; // how strongly a portrait shot's plate shows through the paper under the copy
+  // data-join: a shot filmed from the same spot as the one before. That cut is a match cut: the outgoing shot has finished, the
+  // incoming one has not started, and the camera runs on, so it is the same burger before and after, never two on top of each other.
+  const J = .1, FADE = .42; // FADE: the share of a portrait shot that melts into the copy's side
+  const joins = k => !!(chapters[k - 1] && chapters[k] && chapters[k].join);
   for (const c of chapters) { // a held chapter carries on the shot before it
     const p = c.i && chapters[c.i - 1].shot === c.shot ? chapters[c.i - 1] : null;
     if (p) { Object.assign(c, { from: p.from, to: p.to, base: p.base }); continue; }
-    c.from = joins(c.i) ? c.i + J : c.i ? c.i - D : 0; c.to = joins(c.i + 1) ? c.i + 1 - J : c.i + 1 + D; // the span its frames play over
+    c.from = joins(c.i) ? c.i + J : c.i ? c.i - D : 0; c.to = c.hold ? c.i + .3 : joins(c.i + 1) ? c.i + 1 - J : joins(c.i) ? c.i + .9 : c.i + 1 + D; // the span its frames play over (after a match cut the new ingredient is down by mid-chapter, while its name is still up)
     c.base = joins(c.i) ? chapters[c.i - 1].base : c.from;                                               // where its push-in starts
   }
   const isCut = k => { const a = chapters[k - 1], b = chapters[k]; return !!(a && b && shots[a.shot] && shots[b.shot] && a.shot !== b.shot); };
   function cam(t) { let L = PUSH * t; for (let k = 1; k < chapters.length; k++) if (isCut(k) && !joins(k)) L += THROUGH * eio(seg(t, k - D, k + D)); return L; }
-  const zoom = (c, t) => reduce ? 1 : Math.exp((cam(t) - cam(c.base)) * (REEL.has(c.shot) ? .5 : 1)); // gentler on the burger: it is on screen for three chapters
+  const zoom = (c, t) => reduce ? 1 : Math.exp(cam(t) - cam(c.base));
   function frameOf(c, t, time) {
     const s = shots[c.shot];
-    if (c.i === 0 && !reduce) return (time * s.fps * .8) % (s.n - 6); // the hero loops on its own; its last frames dissolve into the first
+    if (c.i === 0) return reduce ? 0 : (s.n - 1) * (.5 - .5 * Math.cos(time * .55)); // the hero breathes on its own, there and back: no seam
     return (s.n - 1) * seg(t, c.from, c.to);
   }
 
@@ -108,13 +112,13 @@
     if (M && Object.keys(M).length && pickSet() !== set) load();
   }
   // the reel and the crunch are portrait: on wide screens they fill the screen's height on the far side from the copy and
-  // run off that edge; the side towards the copy melts into the dark the copy sits on, so shot and copy are one frame, no box
+  // run off that edge; the side towards the copy melts into the paper the copy sits on, so shot and copy are one frame, no box
   const port = c => set === 'd' && shots[c.shot].kind === 'port';
-  const side = c => c.left ? -1 : 1; // which way the copy is from the shot
+  const side = () => -1; // the copy is on the left of every shot: it holds still while the film changes beside it
   function geom(c) {
     if (!port(c)) return { x: 0, y: 0, w: W, h: H };
     const w = Math.round(Math.min(W * .64, H * 1.3));
-    return { x: c.left ? W - w : 0, y: 0, w, h: H };
+    return { x: W - w, y: 0, w, h: H };
   }
   const mix = (a, b, e) => ({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e) });
   const crop = (img, z, R) => { // the source rect that covers R, pushed in by z
@@ -133,7 +137,6 @@
     };
     put(f, 1, s);
     if (next) put(frameOf(next, t, time), na, shots[next.shot]);
-    if (c.i === 0 && !reduce && f > s.n - 12) put(f - (s.n - 12), seg(f, s.n - 12, s.n - 6), s);
     lx.globalAlpha = 1;
     if (m > 0) { // the plate under the copy: the shot's own edge strip, mirrored at the seam and stretched to the screen's edge, out of focus
       const k = ext.width / W, S = .2 * R.w, a = sd < 0 ? 0 : R.x + R.w, b = sd < 0 ? R.x : W; // the copy's side of the screen: a…b
@@ -146,7 +149,7 @@
       }
       ex.clearRect(0, 0, ext.width, ext.height); ex.drawImage(ex0, 0, 0);
       // then the shot itself takes a long, eased fade on the copy's side only: its other three edges are the screen's
-      const F = fade(c) * m * R.w, x0 = sd < 0 ? R.x : R.x + R.w, g = lx.createLinearGradient(x0, 0, x0 - sd * F, 0);
+      const F = FADE * Math.sqrt(m) * R.w, x0 = sd < 0 ? R.x : R.x + R.w, g = lx.createLinearGradient(x0, 0, x0 - sd * F, 0);
       for (const q of [0, .2, .4, .6, .8, 1]) g.addColorStop(q, `rgba(0,0,0,${q * q * (3 - 2 * q)})`);
       lx.globalCompositeOperation = 'destination-in'; lx.fillStyle = g; lx.fillRect(R.x, R.y, R.w, R.h);
       lx.globalCompositeOperation = 'source-over';
@@ -170,23 +173,23 @@
   function cut(A, B, x, t, time) { // x: 0…1 across the dissolve; both shots share one frame that morphs from A's to B's
     const e = eio(x), R = mix(geom(A), geom(B), e), m = lerp(+port(A), +port(B), e), sd = side(port(B) ? B : A), k = eio(seg(x, .12, .95));
     compose(A, t, time, R, m, sd);
-    if (m > 0) show(ext, EXT);
+    if (m > 0) show(ext, EXT * (1 - e));                  // the copy's side goes back to clean paper between two plates
     show(lay, 1);
     show(soft(), .85 * eio(seg(x, .1, .9)));              // the outgoing shot drifts out of focus,
     compose(B, t, time, R, m, sd);
-    if (m > 0) show(ext, EXT * k);
+    if (m > 0) show(ext, EXT * e * k);
     show(soft(), .75 * eout(seg(x, 0, .55)), 'lighten'); // the incoming one's highlights bloom through it first,
     show(lay, k);                                         // then its picture resolves
   }
 
-  /* ---------------------------------------------------------------- the cheddar flood (from their reel: the sauce takes over the screen) */
+  /* ---------------------------------------------------------------- the cheese flood (from their reel: the sauce takes over the screen) */
   const flood = $('.flood'), fBody = $('.flood-body'), fShine = $('.flood-shine');
   let seed = 11;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const DR = Array.from({ length: 22 }, (_, i) => ({ x: (i + .2 + rnd() * .6) / 22, w: .02 + rnd() * .035, L: .08 + rnd() * .3 }));
-  // Two beats, so the dark film hands over to the yellow pages instead of being wiped: melt, the cheddar creeps in over
+  // Two beats, so the dark film hands over to the yellow pages instead of being wiped: melt, the cheese creeps in over
   // the top of the frame and its drips lengthen down the burger; flow, the sheet comes down the screen. top: the menu's
-  // top edge on screen. The cheddar never comes below it: once poured it rests on the menu's edge and goes up with the
+  // top edge on screen. The cheese never comes below it: once poured it rests on the menu's edge and goes up with the
   // page (same yellow as the sheet, so the page has turned: no shine, no shading), the drips drawing back so they never touch the board.
   const sio = t => (1 - Math.cos(Math.PI * t)) / 2;
   const fStop = $('.flood stop:last-child'), fGrad = $('#flood-g');
@@ -195,12 +198,12 @@
     flood.style.visibility = on ? 'visible' : 'hidden';
     const w = innerWidth, h = innerHeight, dmax = .42 * h, total = h + dmax, k = clamp(top / h);
     const edge = Math.min(.12 * h * eout(melt) + .88 * h * sio(flow), top); // where the sheet's lower edge sits on screen
-    document.documentElement.toggleAttribute('data-flood', on && edge > 70); // the bar goes to ink once the cheddar is behind it
+    document.documentElement.toggleAttribute('data-flood', on && edge > 70); // the bar goes to ink once the cheese is behind it
     if (!on) return;
     flood.setAttribute('viewBox', `0 0 ${w} ${total}`);
     flood.style.height = total + 'px';
-    fGrad.setAttribute('y1', h - .1 * h); fGrad.setAttribute('y2', total); // thicker, deeper cheddar towards the drips' tips
-    fStop.setAttribute('stop-color', `rgb(${Math.round(lerp(255, 238, k))},${Math.round(lerp(180, 146, k))},0)`); // flat as the sheet once it rests on the menu
+    fGrad.setAttribute('y1', h - .1 * h); fGrad.setAttribute('y2', total); // thinner, paler raclette towards the drips' tips
+    fStop.setAttribute('stop-color', `rgb(${Math.round(lerp(255, 255, k))},${Math.round(lerp(180, 223, k))},${Math.round(lerp(0, 126, k))})`); // flat as the sheet once it rests on the menu
     const grow = (.2 + .8 * eio(melt)) * k;
     let d = `M0 0H${w}V${h}`, shine = '';
     for (let i = DR.length - 1; i >= 0; i--) { // right to left along the bottom edge, a rounded tongue for each drip
@@ -220,7 +223,7 @@
     // copy: each card arrives and leaves with its shot
     for (const c of chapters) {
       if (!c.pin) continue;
-      const v = t - c.i, din = eout(seg(v, .02, D)), dout = c.hold ? seg(v, .5, .66) : seg(v, 1 - D, .98); // in and out with the dissolves, rising through the cut; the price steps back as the cheddar melts in
+      const v = t - c.i, din = eout(c.hold ? seg(v, .16, .3) : seg(v, .02, D)), dout = c.hold ? seg(v, .5, .66) : seg(v, 1 - D, .98); // in and out with the dissolves, rising through the cut; the price steps back as the cheese melts in
       const op = c.i === 0 ? 1 - dout : din * (1 - dout); // the pins are fixed (.pins-fixed): only this moves a card, never the scroll
       c.pin.style.opacity = op;
       c.pin.style.visibility = op > .002 ? '' : 'hidden';
@@ -233,17 +236,18 @@
     const off = flow >= 1 || (GAP >= 0 && i >= GAP);
     document.documentElement.classList.toggle('film-off', off);
     if (off) return;
-    ctx.fillStyle = '#0E0C0B'; ctx.fillRect(0, 0, W, H);
+    want();
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
     const k = Math.round(t), d = joins(k) ? J : D, x = (t - k + d) / (2 * d);
     if (x > 0 && x < 1 && isCut(k)) {
       if (joins(k)) single(chapters[k - 1], t, time, 1, chapters[k], lerp(eio(x), Math.round(x), rest));
       else if (reduce) { single(chapters[k - 1], t, time, 1); single(chapters[k], t, time, eio(x)); } // a plain short dissolve
       else cut(chapters[k - 1], chapters[k], x, t, time);
     } else if (shots[chapters[i].shot]) single(chapters[i], t, time, 1);
-    if (melt > 0) { // the footage takes the cheddar's warm light before the cheddar takes the screen
+    if (melt > 0) { // the footage takes the cheese's warm light before the cheese takes the screen
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, `rgba(255,166,0,${.32 * melt})`); g.addColorStop(.55, `rgba(255,166,0,${.1 * melt + .14 * flow})`); g.addColorStop(1, `rgba(255,166,0,${.2 * flow})`);
-      ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+      g.addColorStop(0, `rgba(255,190,40,${.6 * melt})`); g.addColorStop(.55, `rgba(255,200,70,${.2 * melt + .3 * flow})`); g.addColorStop(1, `rgba(255,200,70,${.35 * flow})`);
+      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
     }
   }
 
@@ -275,6 +279,7 @@
   window.__film = {
     set: t => { forced = t; rest = 0; }, // as if scrolling; the running page settles it 400 ms later
     release: () => { forced = null; },
+    all: () => want(true),
     ready: () => Object.keys(shots).length > 0 && Object.values(shots).every(s => s.frames.every(f => f.done)),
     frame: () => paint(forced ?? tS, performance.now() / 1000),
   };

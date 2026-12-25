@@ -1,94 +1,288 @@
-# Poulet Secret — copy source (verbatim)
+# Poulet Secret: copy source (verbatim)
 
-Every visible line of the redesign traces to this file or is pure UI. Captured 3 Nov 2026.
+Every visible line of the page is on the client's own site or in its German/English dictionary (`docs/assets/i18n.json`
+is that dictionary, cut down to the lines used here), or is pure UI. Captured 25 Dec 2026 from https://pouletsecret.ch/.
+The 3 Nov 2026 capture (old prices, Cheesy Bacon) is in git history.
 
-- `pouletsecret-ch-2026-11-03.html`: the live site (https://pouletsecret.ch/), one HTML file.
-- `TV-MENU-RESTAURANTE.pdf`: the full menu, linked from https://linktr.ee/poulet.secret ("Notre MENU // Check our MENU").
-- `HORAIRES-STORIES.pdf`: opening hours, same Linktree ("Horaires d'ouverture").
+- Left out on purpose: the footer's staff link and the line "Touchez un plat pour voir la photo." (every dish shows its photo here).
+- Raclette is the Secret du mois until 31 Dec 2026, midnight. Film: instagram.com/p/DgalpJVKQrl and /p/DhBGacVKMwu.
+- Order link: the Uber Eats page their own "Commander" button opens. Reviews: the six Google reviews shown on their site.
 
-## Site: nav and footer
-- L'histoire · Le menu · Où nous trouver · Grand-Rue 8, Neuchâtel · linktr.ee/poulet.secret · Instagram · TikTok
-- (removed from the public footer: "Operations Center" /operations-center/ and "Finance Center" /finance-center/, staff tools)
+## Home page
 
-## Site: hero
-- Neuchâtel · Centre-ville
-- The Best fried chicken in Suisse
-- Né dans les festivals suisses, **Poulet Secret** sert le poulet frit des festivals — fait maison, croustillant, sans détour — au centre de Neuchâtel.
-- Commander / Itinéraire
-
-## Site: band
-- 100% Fait maison · 5 ans Dans les festivals suisses · N°1 Fried chicken des festivals · GF Option gluten free
-
-## Site: L'histoire
+- Aller au contenu
+- L'histoire
+- Le menu
+- Où nous trouver
+- Itinéraire
+- Commander
+- FR
+- DE
+- EN
+- Bienvenue, les gars !
+- PouletSecret
+- Bienvenue, les gars !★100% poulet sans gluten★Poulet frais suisse★Bienvenue, les gars !★100% poulet sans gluten★Poulet frais suisse★
+- Poulet frais suisse
+- 100%
+- Fait maison
+- 5 ans
+- Dans les festivals suisses
+- N°1
+- Fried chicken des festivals
+- GF
+- Poulet sans gluten
+- Voir la carte
+- Itinéraire
+- Commander
+- Instagram
+- TikTok
+- 01
+- L'histoire
 - Du stand de festival au centre de Neuchâtel
-- Poulet Secret a grandi dans les **festivals suisses**, où il s'est vite imposé comme la référence du fried chicken. **Festineuch**, l'un des plus grands festivals de Neuchâtel, a été parmi les premiers à nous ouvrir ses portes.
-- L'an dernier, nous avons ouvert notre premier restaurant, au **centre de Neuchâtel**. Même recette, même croustillant — mais maintenant tous les jours, pas seulement en été.
-- On nous retrouve aussi chaque année sur les plus grands festivals de Suisse : **Greenfield**, **Fantasy Basel**, **Venoge**, **Summerside**, **Frauenfeld**, **Estivale Open Air** et bien d'autres.
-- Photo captions: FESTINEUCH 2026 — NEUCHÂTEL · GRENNFIELD FESTIVAL 2026 (sic) · POULET SECRET — NEUCHÂTEL · SUMMERSIDE FESTIVAL 2026 · ALBANIFEST 2026 · PALÉO FESTIVAL 2023
-
-## Site: Le Secret du mois
-- Édition limitée · Le Secret du mois · Cheesy Bacon
-- Pain brioché, poulet frit, sauce Poulet Secret, bacon croustillant, cornichons, Melty Cheddar nappé sur le dessus et éclats de bacon.
-- 21.00 CHF le burger · ou 26.50 CHF en menu · Menu +5.50 CHF : thé maison, frites, sauce.
-
-## Site: Poulet Secret Stars
-- Nos favoris · Poulet Secret Stars · Les trois incontournables — servis en menu complet.
-- ★ Spicy — Burger Spicy — Pain brioché, sauce spicy Poulet Secret, piments rouges, melty cheddar, poulet frit, salade iceberg. — 15.50 CHF — ou 21 CHF en menu — Menu +5.50 CHF : boisson (thé maison), frites, sauce.
-- ★ Legends — Bites — (sounds better in English 😏) — 250 g de poulet frit maison, coupé en bouchées, sauce au choix. — 16.50 CHF — ou 22 CHF en menu — Menu +5.50 CHF : boisson (thé maison), frites, sauce.
-- ★ Secret Tenders — Tenders — 250 g de poulet frit maison, sauce au choix. — 14.00 CHF — ou 22.50 CHF en menu — Menu +8.50 CHF : boisson (thé maison), cole slaw, pain maison, frites, sauce.
-
-## Site: Où nous trouver
-- Au centre de Neuchâtel · Poulet Secret
-- Adresse: Grand-Rue 8, 2000 Neuchâtel · Accès: En plein centre-ville, à deux pas de la place Pury · En ligne: linktr.ee/poulet.secret
-
-## Site: contact
-- Nous contacter · Une question, un événement ? · Écrivez-nous et on vous répond rapidement.
-- Nom / Votre nom · E-mail / vous@exemple.ch · Message / Votre message · Envoyer
+- Poulet Secret a grandi dans les festivals suisses, où il s'est vite imposé comme la référence du fried chicken. Festineuch, l'un des plus grands festivals de Neuchâtel, a été parmi les premiers à nous ouvrir ses portes.
+- L'an dernier, nous avons ouvert notre premier restaurant, au centre de Neuchâtel. Même recette, même croustillant — mais maintenant tous les jours, pas seulement en été.
+- On nous retrouve aussi chaque année sur les plus grands festivals de Suisse : Greenfield, Fantasy Basel, Venoge, Summerside, Frauenfeld, Estivale Open Air et bien d'autres.
+- FESTINEUCH 2026 — NEUCHÂTEL
+- GREENFIELD FESTIVAL 2026
+- POULET SECRET — NEUCHÂTEL
+- SUMMERSIDE FESTIVAL 2026
+- ALBANIFEST 2026
+- PALÉO FESTIVAL 2023
+- Poulet frais suisse★Bienvenue, les gars !★100% poulet sans gluten★Poulet frais suisse★Bienvenue, les gars !★100% poulet sans gluten★
+- 02
+- Le secret du mois
+- ★ Édition limitée
+- Raclette
+- Pain brioché, poulet frit, raclette fondante, sauce Spéciale, roquette, cornichons, oignons balsamiques, bacon.
+- Il te reste pour la savourer :
+- --jours
+- --heures
+- --min
+- --sec
+- Disponible jusqu'au 31 décembre, à minuit
+- 21.00 CHF
+- ou 28 CHF en menu
+- Voir sur la carte
+- Nos favoris
+- Poulet Secret Stars
+- Les trois incontournables — servis en menu complet.
+- ★ Spicy
+- Burger Spicy
+- Pain brioché, sauce spicy Poulet Secret, piments rouges, melty cheddar, poulet frit, salade iceberg.
+- 17.00 CHF
+- ou 24 CHF en menu
+- Menu +7 CHF : boisson (thé maison), frites, sauce.
+- ★ Legends
+- Bites
+- (sounds better in English 😏)
+- 250 g de poulet frit maison, coupé en bouchées, sauce au choix.
+- 17.00 CHF
+- ou 24 CHF en menu
+- Menu +7 CHF : boisson (thé maison), frites, sauce.
+- ★ Secret Tenders
+- Tenders
+- 250 g de poulet frit maison, sauce au choix.
+- 16.00 CHF
+- ou 26 CHF en menu
+- Menu +10 CHF : boisson (thé maison), cole slaw, pain maison, frites, sauce.
+- Voir toute la carte
+- 03
+- Avis de nos clients
+- Ils en parlent mieux que nous
+- Laisser un avis
+- 04
+- Où nous trouver
+- Au centre de Neuchâtel
+- Poulet Secret
+- AdresseGrand-Rue 8, 2000 Neuchâtel
+- AccèsEn plein centre-ville, à deux pas de la place Pury
+- En ligne
+- linktr.ee/poulet.secret
+- Commander
+- Itinéraire
+- 05
+- Horaires
+- Lundi11:30 – 14:00 · 18:00 – 21:30
+- Mardi11:30 – 14:00 · 18:00 – 21:30
+- Mercredi11:30 – 14:00 · 18:00 – 21:30
+- Jeudi11:30 – 14:00 · 18:00 – 21:30
+- Vendredi11:30 – 14:00 · 18:00 – 22:00
+- Samedi11:30 – 22:00
+- Dimanche11:30 – 21:30
+- 06
+- Nous contacter
+- Une question, un événement ?
+- Écrivez-nous et on vous répond rapidement.
+- Nom
+- E-mail
+- Message
+- Envoyer
 - En cliquant sur "Envoyer", votre messagerie s'ouvre avec le message prérempli.
-- form action: mailto:info@pouletsecret.ch
+- Commander
+- Linktree
+- Itinéraire
+- Poulet Secret
+- L'histoire
+- Le menu
+- La carte
+- Grand-Rue 8, Neuchâtel
+- linktr.ee/poulet.secret
+- Poulet Secret
 
-## Menu PDF (TV menu), page by page
-### Fried chicken
-- Crispy wings: 3 pieces CHF 8.50 · 5 pieces CHF 12.50 · 12 pieces CHF 27.00 · 24 pieces CHF 49.00
-- Secret tenders: Tenders 250gr CHF 14,00
-- +8.5 CHF MENU: Boisson (thé maison), Cole salade, Pain maison, Frites maison, Sauce
+## Menu page
 
-### Burgers
-- L'Original CHF 15,50 — Pain brioché, sauce Poulet Secret, melty cheddar, poulet frit, cornichons, coleslaw.
-- MCB CHF 15,50 — Pain brioché, sauce Fresh Mayo, oignons pickles, bacon, poulet frit, salade iceberg.
-- Spicy CHF 15,50 — Pain brioché, sauce spicy Poulet Secret, piments rouges, melty cheddar, poulet frit, salade iceberg.
-- BBQ CHF 16,50 — Pain brioché, sauce Honey BBQ, cornichons, poulet frit, oignons caramélisés, bacon.
-- BCB CHF 13,50 — Pain brioché, sauce Poulet Secret, poulet frit, cornichons.
-- • Les burgers ne sont pas accompagnés de frites, de boissons ni de sauce supplémentaire.
-- + 5.5 CHF MENU: Boisson (thé maison), Frites maison, Sauce
-
-### Legends
-- Special CHF 20.00 — Frites, melty cheddar, coleslaw, Secret Tenders, sauce au choix.
-- Bites CHF 16.50 — 250 g de poulet frit maison, coupé en bouchées, sauce au choix.
-- +5.5 CHF MENU: Boisson (thé maison), Frites maison, Sauce
-
-### Kids
-- Burger — Frites, boisson, sauce — Pain brioche, bbq sauce, poulet frit — CHF 13.00
-- Tenders — Frites, boisson, sauce — Poulet frit — CHF 13.00
-
-### Sides
-- Frites (cajun dispo) CHF 4.5 — Faites maison
-- Coleslaw CHF 4.0 — Faites maison
-- Sauce CHF 1.0 — Poulet Secret, Fresh Mayo, Satay, Poulet Spicy, Bbq, Ketchup
-- Pain CHF 2.0 — Faites maison
-
-### Boisson
-- Thé maison CHF 3.0 — Hibiscus Special · Coca-Cola CHF 4.0 · Fanta CHF 4.0 · Sprite CHF 4.0 · Moretti 50 cl CHF 6.0
-
-### Sauces
-- Poulet Secret CHF 1.0 — C'est un secret, demande pas
-- Fresh Mayo CHF 1.0 — C'est pas un secret, c'est juste fresh
-- BBQ CHF 1.0 — Fumé comme une vraie grillade
-- Satay CHF 1.0 — Explosion Exotique — Coco & Cacahuète Inside
-- Spicy CHF 1.0 — Doux, mais pas trop
-
-### Desserts
-- Brookie CHF 5.0 — Brownie avec Cookie
+- Aller au contenu
+- Accueil
+- L'histoire
+- La carte
+- Où nous trouver
+- Itinéraire
+- Commander
+- FR
+- DE
+- EN
+- La carte
+- Touchez un plat pour voir la photo.
+- Burgers
+- Fried Chicken
+- Legends
+- Kids
+- Sides
+- Boissons
+- Sauces
+- Desserts
+- Le secret du mois
+- ★ Édition limitée
+- Raclette
+- Il te reste pour la savourer :
+- --jours
+- --heures
+- --min
+- --sec
+- Disponible jusqu'au 31 décembre, à minuit
+- Voir le détail
+- 01
+- Burgers
+- L'Original
+- Pain brioché, sauce Poulet Secret, melty cheddar, poulet frit, cornichons, coleslaw.
+- CHF 17.00
+- Raclette (édition limitée)
+- Pain brioché, poulet frit, raclette fondante, sauce Spéciale, roquette, cornichons, oignons balsamiques, bacon.
+- CHF 21.00
+- MCB
+- Pain brioché, sauce Fresh Mayo, oignons pickles, bacon, poulet frit, salade iceberg.
+- CHF 18.00
+- Spicy
+- Pain brioché, sauce spicy Poulet Secret, piments rouges, melty cheddar, poulet frit, salade iceberg.
+- CHF 17.00
+- BBQ
+- Pain brioché, sauce Honey BBQ, cornichons, poulet frit, oignons caramélisés, bacon.
+- CHF 17.50
+- BCB
+- Pain brioché, sauce Poulet Secret, poulet frit, cornichons.
+- CHF 14.50
+- Les burgers ne sont pas accompagnés de frites, de boissons ni de sauce supplémentaire.
+- Menu+ 7.00 CHF
+- Boisson (thé maison), frites, sauce
+- 02
+- Fried Chicken
+- Crispy Wings
+- 3 pièces
+- CHF 9.50
+- 5 pièces
+- CHF 13.50
+- 12 pièces
+- CHF 27.00
+- 24 pièces
+- CHF 49.00
+- Menu+ 10.00 CHF
+- Boisson (thé maison), cole salade, pain maison, frites, sauce
+- Secret Tenders
+- Tenders
+- 250 g
+- CHF 16.00
+- Menu+ 10.00 CHF
+- Boisson (thé maison), cole salade, pain maison, frites, sauce
+- 03
+- Legends
+- Special
+- Frites, melty cheddar, coleslaw, Secret Tenders, sauce au choix.
+- CHF 22.00
+- Bites
+- 250 g de poulet frit maison, coupé en bouchées, sauce au choix.
+- CHF 17.00
+- Menu+ 7.00 CHF
+- Boisson (thé maison), frites, sauce
+- 04
+- Kids
+- Burger
+- Pain brioché, sauce bbq, poulet frit
+- Frites, boisson, sauce
+- CHF 14.00
+- Tenders
+- Poulet frit
+- Frites, boisson, sauce
+- CHF 14.00
+- 05
+- Sides
+- Frites
+- Normal et Cajun
+- CHF 5.50
+- Coleslaw
+- Fait maison
+- CHF 4.00
+- Sauce
+- Poulet Secret, Fresh Mayo, Satay, Poulet Spicy, Bbq, Ketchup
+- CHF 2.00
+- Pain
+- OG Bun : ail et persil. Sweet Bun : sirop doux maison.
+- CHF 3.50
+- 06
+- Boissons
+- Thé maison
+- Hibiscus Special
+- CHF 3.00
+- Coca-Cola
+- CHF 4.00
+- Fanta
+- CHF 4.00
+- Sprite
+- CHF 4.00
+- Moretti
+- 50 cl
+- CHF 6.50
+- 07
+- Sauces
+- Poulet Secret
+- C'est un secret, demande pas
+- CHF 2.00
+- Fresh Mayo
+- C'est pas un secret, c'est juste fresh
+- CHF 2.00
+- BBQ
+- Fumé comme une vraie grillade
+- CHF 2.00
+- Satay
+- Explosion Exotique — Coco & Cacahuète Inside
+- CHF 2.00
+- Spicy
+- Doux, mais pas trop
+- CHF 2.00
+- Big Sauces 190 g
+- Classic / Spicy
+- CHF 7.00
+- 08
+- Desserts
+- Brookie
+- Brownie avec Cookie
+- CHF 5.00
+- * Poulet origine SUISSE, Autriche, Slovénie, Belgique. Pain origine France.
+- Poulet Secret
+- L'histoire
+- La carte
+- Grand-Rue 8, Neuchâtel
+- linktr.ee/poulet.secret
+- Poulet Secret
 
 ## Hours PDF
 - Heures d'ouverture

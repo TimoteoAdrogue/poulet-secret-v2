@@ -16,12 +16,13 @@ const [url, out, size, ...ts] = process.argv.slice(2);
 const [w, h] = size.split('x').map(Number);
 const args = ['--use-mock-keychain', '--password-store=basic'];
 const b = await chromium.launch({ channel: 'chrome', args }).catch(() => chromium.launch({ args })); // installed Chrome, else Playwright's own Chromium
-const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: process.env.LOCALE || 'fr-CH' });
 const logs = [];
 p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text()); });
 p.on('pageerror', e => logs.push('PAGEERROR ' + e.message));
 await p.goto(url, { waitUntil: 'load' });
-await p.waitForFunction(() => window.__film, null, { timeout: 30000 });
+await p.waitForFunction(() => window.__film?.all, null, { timeout: 30000 });
+await p.waitForTimeout(400); await p.evaluate(() => window.__film.all()); // every shot, not only the ones near the reader
 await p.waitForFunction(() => window.__film.ready(), null, { timeout: 120000 });
 await p.waitForTimeout(800);
 for (const t of ts.map(Number)) {

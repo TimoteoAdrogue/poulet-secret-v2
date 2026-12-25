@@ -1,42 +1,50 @@
 {
- "crunch": {
-  "n": 46,
-  "fps": 8,
-  "kind": "port"
- },
- "bun": {
-  "n": 64,
-  "fps": 8,
-  "kind": "land"
- },
  "fry": {
-  "n": 60,
-  "fps": 8,
-  "kind": "land"
+  "n": 22,
+  "kind": "port"
  },
  "sauce": {
-  "n": 72,
-  "fps": 8,
-  "kind": "land"
+  "n": 22,
+  "kind": "port"
  },
  "bacon": {
-  "n": 61,
-  "fps": 8,
+  "n": 30,
+  "kind": "port"
+ },
+ "hero": {
+  "n": 30,
+  "kind": "port"
+ },
+ "toast": {
+  "n": 16,
+  "kind": "port"
+ },
+ "roquette": {
+  "n": 22,
+  "kind": "port"
+ },
+ "cornichons": {
+  "n": 20,
+  "kind": "port"
+ },
+ "oignons": {
+  "n": 26,
+  "kind": "port"
+ },
+ "fillet": {
+  "n": 34,
+  "kind": "port"
+ },
+ "pan": {
+  "n": 16,
+  "kind": "port"
+ },
+ "slide": {
+  "n": 44,
   "kind": "land"
  },
- "land": {
-  "n": 30,
-  "fps": 10,
-  "kind": "port"
- },
- "pour": {
-  "n": 115,
-  "fps": 10,
-  "kind": "port"
- },
- "bits": {
-  "n": 70,
-  "fps": 10,
+ "crown": {
+  "n": 38,
   "kind": "port"
  }
 }
